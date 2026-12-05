@@ -258,20 +258,6 @@ body{margin:0}
     </div>
   </section>
 
-  <!-- ニックネーム -->
-  <section class="screen" id="s-nick" hidden>
-    <p class="eyebrow">Your Name</p>
-    <h2>お名前を教えてください</h2>
-    <p class="lead">占い師があなたの名前で呼びかけます。<br>入力しなくても占えます。</p>
-    <form id="nick-form" class="stack" autocomplete="off">
-      <div class="field">
-        <label for="nick">ニックネーム(12文字まで)</label>
-        <input id="nick" name="nick" maxlength="12" placeholder="例: ひかり" enterkeyhint="done">
-      </div>
-      <button class="btn primary" type="submit">決定</button>
-      <button class="btn" type="button" id="nick-skip">スキップ</button>
-    </form>
-  </section>
 
   <!-- テーマ -->
   <section class="screen" id="s-theme" hidden>
@@ -449,7 +435,6 @@ const store = {
 };
 const oriLabel = rev => rev ? '逆位置' : '正位置';
 const fmtDate = ts => { const d=new Date(ts); return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
-const callName = n => n ? `${n}さん` : 'あなた';
 
 $$('img[data-back]').forEach(i => i.src = BACK_IMG);
 
@@ -600,7 +585,7 @@ document.addEventListener('visibilitychange', () => { if(!Snd.ctx) return; docum
 
 /* ---------- navigation ---------- */
 let current = 'title';
-const sel = { mode:3, name:'', theme:'love' };
+const sel = { mode:3, theme:'love' };
 let backTarget = null;
 function show(id, back){
   if(current==='ritual' && id!=='ritual') stopRitual();
@@ -609,18 +594,18 @@ function show(id, back){
   $('#btn-back').hidden = (id==='title');
 }
 $('#btn-back').addEventListener('click', () => {
-  const map = { mode:'title', nick:'mode', theme:'nick', guide:'title', history:'title', ritual: sel.mode===3?'theme':'mode', result:'title' };
+  const map = { mode:'title', theme:'mode', guide:'title', history:'title', ritual: sel.mode===3?'theme':'mode', result:'title' };
   show(backTarget || map[current] || 'title');
 });
 $$('[data-go]').forEach(b => b.addEventListener('click', () => { if(b.dataset.go==='guide') renderGuide(); if(b.dataset.go==='history') renderHistory(); show(b.dataset.go); }));
 
 $$('[data-mode]').forEach(b => b.addEventListener('click', () => {
   sel.mode = +b.dataset.mode;
-  if(sel.mode===3){ $('#nick').value = store.get('nick',''); show('nick'); }
-  else { sel.name=''; sel.theme='today'; startRitual(); }
+  if(sel.mode===3) show('theme');
+  else { sel.theme='today'; startRitual(); }
 }));
-$('#nick-form').addEventListener('submit', e => { e.preventDefault(); sel.name = $('#nick').value.trim().slice(0,12); store.set('nick', sel.name); $('#nick').blur(); show('theme'); });
-$('#nick-skip').addEventListener('click', () => { sel.name=''; show('theme'); });
+// ニックネーム機能は廃止。以前に保存された名前は消しておく
+try{ localStorage.removeItem('tsukikage.nick'); }catch(e){}
 $('#theme-list').innerHTML = TK.filter(k=>k!=='today').map(k => `<button class="choice" data-theme="${k}"><span class="mark" aria-hidden="true">${THEMES[k].m}</span><span><b>${THEMES[k].l}</b><span>${THEMES[k].d}</span></span></button>`).join('');
 $$('[data-theme]').forEach(b => b.addEventListener('click', () => { sel.theme=b.dataset.theme; startRitual(); }));
 
@@ -741,10 +726,10 @@ function startRitual(){
 $('#btn-skip').addEventListener('click', () => { T.speed = 5; $('#btn-skip').hidden=true; });
 
 async function ritual(tk){
-  const name = callName(sel.name), th = THEMES[sel.theme].l;
+  const th = THEMES[sel.theme].l;
   await Promise.all([handTo(0,R.rest[0].x,R.rest[0].y,900,E.out), handTo(1,R.rest[1].x,R.rest[1].y,900,E.out)]);
   if(!alive(tk)) return;
-  await say(sel.mode===3 ? `ようこそ、${name}。今宵は「${th}」を占いましょう。心の中で、問いを思い浮かべてください。` : `ようこそ。一枚のカードで「今日の運勢」を占いましょう。今日一日のことを思い浮かべてください。`, tk);
+  await say(sel.mode===3 ? `ようこそ。今宵は「${th}」を占いましょう。心の中で、問いを思い浮かべてください。` : `ようこそ。一枚のカードで「今日の運勢」を占いましょう。今日一日のことを思い浮かべてください。`, tk);
   if(!alive(tk)) return;
   await wash(tk); if(!alive(tk)) return;
   await cut(tk); if(!alive(tk)) return;
@@ -844,8 +829,8 @@ async function drawAll(tk){
   if(!alive(tk)) return;
   await Promise.all([handTo(0, R.rest[0].x, -R.th*.5-R.hh*.2, 900), handTo(1, R.rest[1].x, -R.th*.5-R.hh*.2, 900)]);
   T.speed = 1;
-  await say(n===3 ? `カードが揃いました。${callName(sel.name)}の物語を、読み解いていきましょう。` : 'あなたの今日を照らす一枚です。読み解いていきましょう。', tk);
-  const reading = { id: Date.now().toString(36)+Math.floor(rand()*1e4), ts: Date.now(), mode: sel.mode, name: sel.name, theme: sel.theme, cards: R.drawn.map(c => ({i:c.i, rev:c.rev})) };
+  await say(n===3 ? `カードが揃いました。あなたの物語を、読み解いていきましょう。` : 'あなたの今日を照らす一枚です。読み解いていきましょう。', tk);
+  const reading = { id: Date.now().toString(36)+Math.floor(rand()*1e4), ts: Date.now(), mode: sel.mode, theme: sel.theme, cards: R.drawn.map(c => ({i:c.i, rev:c.rev})) };
   Snd.reveal();
   $('#btn-skip').hidden = true;
   setAction('結果を見る', true, () => { renderResult(reading, false); show('result'); });
@@ -890,7 +875,7 @@ function summaryHTML(rd){
 }
 function renderResult(rd, fromHistory){
   const pos = POS[rd.mode], tIdx = TK.indexOf(rd.theme), th = THEMES[rd.theme];
-  const who = rd.mode===3 ? `${rd.name ? esc(rd.name)+'さん · ' : ''}スタンダード(過去・現在・未来)` : '今日の運勢(1枚引き)';
+  const who = rd.mode===3 ? 'スタンダード(過去・現在・未来)' : '今日の運勢(1枚引き)';
   const cards = rd.cards.map((x,k) => {
     const c=CARDS[x.i], o=x.rev?c.rv:c.up;
     return `<article class="reading">
@@ -943,7 +928,7 @@ function renderHistory(){
     <div class="h-item" data-id="${esc(rd.id)}">
       <button class="h-open" data-open="${esc(rd.id)}" aria-label="${fmtDate(rd.ts)}の結果を開く">
         <span class="thumbs">${rd.cards.map(x=>`<img alt="" src="${CARD_IMG[x.i]}" style="${x.rev?'transform:rotate(180deg)':''}">`).join('')}</span>
-        <span class="h-text"><b>${(THEMES[rd.theme]||THEMES.today).l}</b><span>${rd.mode===3?'スタンダード':'1枚引き'}${rd.name?' · '+esc(rd.name)+'さん':''}</span><span>${fmtDate(rd.ts)} · ${rd.cards.map(x=>CARDS[x.i].ja+(x.rev?'(逆)':'')).join('/')}</span></span>
+        <span class="h-text"><b>${(THEMES[rd.theme]||THEMES.today).l}</b><span>${rd.mode===3?'スタンダード':'1枚引き'}</span><span>${fmtDate(rd.ts)} · ${rd.cards.map(x=>CARDS[x.i].ja+(x.rev?'(逆)':'')).join('/')}</span></span>
       </button>
       <button class="h-del" data-del="${esc(rd.id)}" aria-label="この結果を削除">×</button>
     </div>`).join('') + `<button class="btn ghost" id="hist-clear">すべての結果を削除</button><div id="clear-confirm"></div>`;
