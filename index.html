@@ -75,6 +75,7 @@ h2{font-size:22px;letter-spacing:.08em;text-align:center}
 html{box-sizing:border-box}
 body{margin:0}
 [hidden]{display:none!important}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .fan{position:relative;height:190px;margin:0 auto 4px;width:220px}
 .fan img{position:absolute;left:50%;top:10px;width:100px;height:167px;margin-left:-50px;border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.5);transform-origin:50% 110%}
 .fan img:nth-child(1){transform:rotate(-16deg)}
@@ -194,6 +195,19 @@ body{margin:0}
 .block{padding:16px;border-radius:14px;background:var(--panel);border:1px solid rgba(214,179,106,.18)}
 .block h3{font-size:15px;color:var(--gold);letter-spacing:.12em;margin-bottom:6px}
 .block p{margin:0;line-height:1.85}
+.ori-block{border-color:rgba(214,179,106,.5)}
+.ori-block.r{border-color:rgba(227,153,138,.55)}
+.ori-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-bottom:4px}
+.ori-head .mini{width:42px;height:70px;border-radius:5px;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.ori-head .mini img{width:100%;height:100%;display:block}
+.ori-head .mini.rev img{transform:rotate(180deg)}
+.ori-block h3{font-size:19px;margin:0;color:var(--gold)}
+.ori-block.r h3{color:var(--rose)}
+.ori-kw{margin:2px 0 0!important;font-size:13.5px;color:var(--muted)}
+.ori-block h4{margin:14px 0 4px;font-family:var(--f-display);font-size:14px;letter-spacing:.1em;color:var(--parch);opacity:.85}
+body.kids .ori-block h3{font-size:21px}
+body.kids .ori-kw{font-size:15.5px}
+body.kids .ori-block h4{font-size:16px}
 .tlist{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
 .tlist li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;font-size:14px;line-height:1.7}
 .tlist li b{font-family:var(--f-display);color:var(--parch);font-weight:700}
@@ -239,15 +253,20 @@ body.kids .choice b{font-size:21px}
 body.kids .choice span{font-size:15px}
 body.kids h2{font-size:24px}
 body.kids .lead{font-size:16px}
-body.kids .reading h3{font-size:22px}
-body.kids .kw{font-size:15px}
-body.kids .pill{font-size:14px}
-body.kids .reading .pos{font-size:16px}
-body.kids .reading .msg{font-size:19px;line-height:1.85}
-body.kids .reading .gen{font-size:16.5px;line-height:1.85}
-body.kids .summary p{font-size:18px}
+/* 結果画面の文字の大きさは、今のモードではなく「その結果を占ったモード」に合わせる(.kz = キッズの結果) */
+#s-result.kz h2{font-size:24px}
+#s-result.kz .btn{font-size:19px;letter-spacing:.06em}
+#s-result.kz .note{font-size:14px}
+#s-result.kz .reading h3{font-size:22px}
+#s-result.kz .kw{font-size:15px}
+#s-result.kz .pill{font-size:14px}
+#s-result.kz .reading .pos{font-size:16px}
+#s-result.kz .reading .msg{font-size:19px;line-height:1.85}
+#s-result.kz .reading .gen{font-size:16.5px;line-height:1.85}
+#s-result.kz .summary p{font-size:18px}
 body.kids .block p,body.kids .tlist li{font-size:17px}
-body.kids .tlist li{grid-template-columns:7em minmax(0,1fr)}
+body.kids .tlist li{grid-template-columns:minmax(0,1fr);gap:0}
+body.kids .tlist li b{color:var(--gold);font-size:15px}
 body.kids .g-item b{font-size:14px}
 body.kids .slot-label b{font-size:15px;letter-spacing:.05em}
 body.kids .slot-label .nm{font-size:13px}
@@ -314,7 +333,7 @@ body.kids .note{font-size:14px}
 
   <!-- 儀式 -->
   <section class="screen" id="s-ritual" hidden>
-    <div class="say" aria-live="polite"><div class="who" data-kid="うらないし">占い師</div><p id="say-text"></p><button class="speak" id="say-speak" hidden aria-label="よみあげる">🔊 よむ</button></div>
+    <div class="say"><div class="who" data-kid="うらないし">占い師</div><p id="say-text" aria-hidden="true"></p><p id="say-sr" class="sr-only" aria-live="polite"></p><button class="speak" id="say-speak" hidden aria-label="よみあげる">🔊 よむ</button></div>
     <div id="table"></div>
     <div class="ritual-actions">
       <button class="btn primary" id="btn-act" disabled>しばらくお待ちください</button>
@@ -557,7 +576,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 function rand(){ try{ const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]/4294967296; }catch(e){ return Math.random(); } }
 const store = {
   get(k,d){ try{ const v=localStorage.getItem('tsukikage.'+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
-  set(k,v){ try{ localStorage.setItem('tsukikage.'+k, JSON.stringify(v)); }catch(e){} }
+  // 保存できたかどうかを返す(プライベートブラウズや容量不足で失敗することがある)
+  set(k,v){ try{ localStorage.setItem('tsukikage.'+k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 };
 const oriLabel = (rev, k) => k ? (rev ? 'さかさま' : 'まっすぐ') : (rev ? '逆位置' : '正位置');
 const fmtDate = ts => { const d=new Date(ts); return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
@@ -641,9 +661,11 @@ const Snd = {
   mtof: m => 440*Math.pow(2,(m-69)/12),
   unlock(){
     if(!this.init()) return;
-    if(this.ctx.state==='suspended') this.ctx.resume();
+    this.resume();
     if(this.on) this.startBgm();
   },
+  // suspended に加え、iPhone で電話などに割り込まれたときの interrupted からも復帰する
+  resume(){ if(this.ctx && this.ctx.state!=='running'){ try{ const p=this.ctx.resume(); if(p && p.catch) p.catch(()=>{}); }catch(e){} } },
   startBgm(){
     if(this.playing || !this.ctx) return; this.playing = true;
     const g=this.master.gain, now=this.ctx.currentTime;
@@ -716,18 +738,26 @@ const Snd = {
   toggle(){
     this.on = !this.on; store.set('sound', this.on); updateSoundBtn();
     if(!this.init()) return;
-    if(this.ctx.state==='suspended') this.ctx.resume();
+    this.resume();
     this.sfxBus.gain.value = this.on ? .55 : 0;
     this.on ? this.startBgm() : this.stopBgm();
   }
 };
 function updateSoundBtn(){ const b=$('#btn-sound'); b.setAttribute('aria-pressed', Snd.on); $('#sound-label').textContent = kids ? (Snd.on ? 'おと オン' : 'おと オフ') : (Snd.on ? 'BGM ON' : 'BGM OFF'); }
 updateSoundBtn();
-document.addEventListener('pointerdown', function first(e){ if(e.target.closest('#btn-sound')) return; Snd.unlock(); document.removeEventListener('pointerdown', first, true); }, true);
-$('#btn-sound').addEventListener('click', () => { if(Snd.on && !Snd.playing){ Snd.unlock(); return; } Snd.toggle(); });
+// 音の解除: iPhone では指を離した操作(touchend/click)でないと音が出せないことがあるため、
+// タップのたびに「止まっていたら再開」を試みる(アプリ切り替えや着信で止まった後の復帰にも効く。鳴っていれば何もしない)
+function tryUnlock(e){
+  if(e && e.target.closest && e.target.closest('#btn-sound')) return; // サウンドボタンは toggle 側で処理
+  if(Snd.ctx && Snd.ctx.state==='running' && (Snd.playing || !Snd.on)) return;
+  Snd.unlock();
+}
+['touchend','click'].forEach(t => document.addEventListener(t, tryUnlock, true));
+// サウンドボタンは押すたびに必ず ON/OFF が切り替わる(表示と動作を一致させる)
+$('#btn-sound').addEventListener('click', () => Snd.toggle());
 // ボタンを押したら「決定ボタンを押す33」(控えめな音量)
 document.addEventListener('click', e => { const b=e.target.closest('button'); if(b && !b.disabled) Snd.play('type', {vol:.4}); });
-document.addEventListener('visibilitychange', () => { if(!Snd.ctx) return; document.hidden ? Snd.ctx.suspend() : Snd.ctx.resume(); });
+document.addEventListener('visibilitychange', () => { if(!Snd.ctx) return; if(document.hidden){ Snd.ctx.suspend().catch(()=>{}); stopSpeak(); } else Snd.resume(); });
 
 /* ---------- starfield ---------- */
 (function stars(){
@@ -744,16 +774,24 @@ document.addEventListener('visibilitychange', () => { if(!Snd.ctx) return; docum
 let current = 'title';
 const sel = { mode:3, theme:'love' };
 let backTarget = null;
-function show(id, back){
+const scrollMem = {}; // 一覧画面のスクロール位置(詳細から戻ったときに元の場所へ戻す)
+function show(id, back, restore){
   if(current==='ritual' && id!=='ritual') stopRitual();
   stopSpeak();
-  $$('.screen').forEach(s => { const on = s.id==='s-'+id; s.hidden = !on; if(on){ s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter'); s.scrollTop=0; } });
+  const prev = $('#s-'+current); if(prev) scrollMem[current] = prev.scrollTop;
+  $$('.screen').forEach(s => { const on = s.id==='s-'+id; s.hidden = !on; if(on){ s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter'); s.scrollTop = restore ? (scrollMem[id]||0) : 0; } });
   current = id; backTarget = back ?? null;
   $('#btn-back').hidden = (id==='title');
 }
+// 一覧へ戻るときは、削除の確認などが残らないよう作り直してから、元のスクロール位置で表示する
+function goBack(target){
+  if(target==='history') renderHistory();
+  if(target==='guide') renderGuide();
+  show(target, null, target==='history' || target==='guide');
+}
 $('#btn-back').addEventListener('click', () => {
   const map = { mode:'title', theme:'mode', guide:'title', history:'title', ritual: sel.mode===3?'theme':'mode', result:'title' };
-  show(backTarget || map[current] || 'title');
+  goBack(backTarget || map[current] || 'title');
 });
 $$('[data-go]').forEach(b => b.addEventListener('click', () => { if(b.dataset.go==='guide') renderGuide(); if(b.dataset.go==='history') renderHistory(); show(b.dataset.go); }));
 
@@ -781,7 +819,8 @@ function frame(now){
   for(let i=T.tweens.length-1;i>=0;i--){ const w=T.tweens[i]; w.t+=dt; const p=Math.min(1,w.t/w.ms), e=w.ease(p); for(const k in w.to) w.o[k]=w.from[k]+(w.to[k]-w.from[k])*e; if(p>=1){ T.tweens.splice(i,1); w.res(); } }
   T.ups.forEach(f => f(dt));
   render();
-  T.raf = (T.tweens.length || T.ups.size || R.active) ? requestAnimationFrame(frame) : 0;
+  // 動くものがないとき(タップ待ちなど)は描画を止めて電池を節約する。動きを足すときは kick() で再開
+  T.raf = (T.tweens.length || T.ups.size) ? requestAnimationFrame(frame) : 0;
 }
 
 /* ---------- ritual ---------- */
@@ -843,7 +882,24 @@ function layoutSlots(){
     sh.style.transform=`translate(${(R.tw-shw)/2}px,${y}px)`;
   }
 }
-addEventListener('resize', () => { if(R.active){ measure(); render(); } });
+// 台の大きさが変わったら(画面の回転、Safari のツールバーの出し入れ、セリフ欄の高さの変化など)測り直す。
+// カードを引く前の待ち時間なら、止まっているカードと手も新しい位置へ置き直す(見た目とタップ位置のずれを防ぐ)
+function relayoutStatic(){
+  const n = R.deck.length;
+  R.deck.forEach((c,k) => { const depth=n-1-k; c.x=R.deckPos.x+depth*.25; c.y=R.deckPos.y-depth*.55; });
+  R.drawn.forEach((c,k) => { const s=R.slots[k]; if(s){ c.x=s.x; c.y=s.y; } });
+  R.hands.forEach((h,i) => { h.x=R.rest[i].x; h.y=R.rest[i].y; });
+}
+function onTableResize(){
+  if(!R.active) return;
+  const r = table.getBoundingClientRect();
+  if(Math.abs(r.width-R.tw)<1 && Math.abs(r.height-R.th)<1) return;
+  measure();
+  if(R.phase==='draw'){ if(R.waitTap) relayoutStatic(); else R.relayoutPending = true; } // 動いている最中なら、次の待ち時間に置き直す
+  render();
+}
+if(typeof ResizeObserver==='function') new ResizeObserver(onTableResize).observe(table);
+else addEventListener('resize', onTableResize);
 
 function render(){
   if(!R.active) return;
@@ -857,13 +913,16 @@ function render(){
   });
 }
 
-function stopRitual(){ R.active=false; R.token++; T.tweens.length=0; T.ups.clear(); T.speed=1; table.innerHTML=''; R.waitTap=null; R.waitStart=null; }
+function stopRitual(){ R.active=false; R.token++; T.tweens.length=0; T.ups.clear(); T.speed=1; table.innerHTML=''; R.waitTap=null; R.waitStart=null; R.phase=null; }
 const alive = tk => tk===R.token;
 const L = (adult, kid) => R.kids ? kid : adult; // 儀式中のセリフ・ボタン文言を大人用/キッズ用で切り替え
 
-// キッズモードでは、文が出きったら「つぎへ」を押すまで次の文に進まない(noWait: 直後に別の操作待ちがある文)
+// キッズモードでは、文が出きったあと読み終われるくらい(1文字あたり約0.14秒)待ってから次へ進む
+// noWait: 直後にタップ待ちがある文(その間ずっと表示されるので待たない)
+// 読み上げ中に次の文へ進んでも、読み上げは途中で止めない(画面を離れたときだけ止める)
 async function say(text, tk, noWait){
-  R.line = text; stopSpeak();
+  R.line = text;
+  $('#say-sr').textContent = text; // 画面読み上げ(VoiceOver)には、1文字ずつではなく文全体を1回だけ伝える
   const el=$('#say-text'); el.textContent=''; const o={n:0}; let shown=0;
   // 文字が出ている間、3文字ごとに「決定ボタンを押す」を短く鳴らす(句読点・記号では鳴らさない)
   const up=()=>{
@@ -872,13 +931,9 @@ async function say(text, tk, noWait){
     shown=n; el.textContent=text.slice(0,n);
   };
   T.ups.add(up); await tween(o,{n:text.length}, text.length*42, E.lin); T.ups.delete(up); el.textContent=text;
-  if(R.kids && !noWait && alive(tk)){
-    const b=$('#btn-act'), prev={t:b.textContent, d:b.disabled, f:b.onclick};
-    await new Promise(res => setAction('つぎへ ▶', true, () => res()));
-    if(alive(tk)){ b.textContent=prev.t; b.disabled=prev.d; b.onclick=prev.f; }
-    return;
-  }
-  await wait(450);
+  // wait は動作の速さ(T.speed)に合わせて伸び縮みする。キッズは速さ0.5なので実時間は2倍
+  if(R.kids && !noWait) await wait(Math.max(900, text.length*70));
+  else await wait(450);
 }
 $('#say-speak').addEventListener('click', () => speak(R.line || $('#say-text').textContent));
 function setAction(label, enabled, fn){ const b=$('#btn-act'); b.textContent=label; b.disabled=!enabled; b.onclick=fn||null; }
@@ -890,8 +945,10 @@ const rPiles = (pile, px, py, ms=520, zBase=10) => Promise.all(pile.map((c,k) =>
 
 function startRitual(){
   show('ritual'); stopRitual();
-  R.active=true; const tk=++R.token; R.auto=false; T.speed=1; R.drawn=[];
+  R.active=true; const tk=++R.token; R.auto=false; T.speed=1; R.drawn=[]; R.deck=[]; R.phase='intro'; R.relayoutPending=false;
   R.kids = kids; R.line = '';
+  $('#say-text').textContent=''; $('#say-sr').textContent=''; // 前回のセリフが残ったまま台の大きさを測らないよう、先に消す
+  R.base = R.kids ? .5 : 1; T.speed = R.base; // キッズモードは動作を半分の速さにする
   $('#say-speak').hidden = !(R.kids && canSpeak);
   table.innerHTML='';
   // slots & labels
@@ -912,10 +969,15 @@ function startRitual(){
   R.hands.forEach((h,i) => { h.x = R.rest[i].x*1.1; h.y = -R.th*.5 - R.hh*.3; });
   R.cards.forEach(c => { c.x += R.deckPos.x*0; c.y += 0; });
   render(); kick();
-  $('#say-text').textContent='';
   setAction(L('しばらくお待ちください','ちょっと まってね'), false);
   $('#btn-skip').hidden=false;
-  ritual(tk).catch(()=>{});
+  // 途中で思わぬエラーが起きても、ボタンが押せないまま固まらないようにする
+  ritual(tk).catch(err => {
+    console.error(err);
+    if(!alive(tk)) return;
+    $('#btn-skip').hidden = true;
+    setAction(L('うまく進めませんでした。もう一度占う','うまく いかなかったよ。もう いちど'), true, () => startRitual());
+  });
 }
 
 // 早送り: カードを混ぜる・カットする演出だけを速くする。カードを引く場面で通常速度に戻り、引くのは自分でタップする
@@ -946,7 +1008,7 @@ async function ritual(tk){
 /* 7. ウォッシュ: 机に広げ、手のひらで円を描くように混ぜる */
 const WASH_SPEED = 1.25; // シャッフル(ウォッシュ)とカットは 1.25 倍速
 async function wash(tk){
-  if(T.speed < WASH_SPEED) T.speed = WASH_SPEED;
+  if(T.speed < WASH_SPEED*R.base) T.speed = WASH_SPEED*R.base;
   const sayP = say(L('カードを机に広げて、混ぜていきます……あなたの想いを、カードに映してください。','カードを ひろげて まぜるよ。ぐるぐる ぐるぐる……カードに おねがいを とどけてね。'), tk);
   const RAD = Math.min(R.tw, R.th)*.36;
   Snd.riffle();
@@ -977,7 +1039,7 @@ async function wash(tk){
       st.zt += dt; if(st.zt > 120){ st.zt=0; const c=R.cards[Math.floor(rand()*R.cards.length)]; c.z = ++maxZ; }
       if(st.t >= st.dur){ T.ups.delete(up); res(); }
     };
-    T.ups.add(up);
+    T.ups.add(up); kick();
   });
   await sayP;
   if(!alive(tk)) return;
@@ -990,7 +1052,7 @@ async function wash(tk){
 
 /* 8. カット: 山を3つに分けて重ね直す */
 async function cut(tk){
-  if(T.speed < WASH_SPEED) T.speed = WASH_SPEED;
+  if(T.speed < WASH_SPEED*R.base) T.speed = WASH_SPEED*R.base;
   const sayP = say(L('山札を三つに分けて、重ね直します。','やまふだを 3つに わけて、また かさねるよ。'), tk);
   await handTo(0, R.rest[0].x, R.rest[0].y, 500);
   const d=R.deck, a=6+Math.floor(rand()*5), b=6+Math.floor(rand()*5);
@@ -1012,7 +1074,7 @@ async function cut(tk){
   // 山を中央奥へ
   await Promise.all([rPiles(R.deck, R.deckPos.x, R.deckPos.y, 700, 10), handTo(1, R.deckPos.x+R.W*.1, R.deckPos.y, 700)]);
   await handTo(1, R.rest[1].x, R.rest[1].y, 520);
-  if(T.speed === WASH_SPEED) T.speed = 1;
+  if(T.speed === WASH_SPEED*R.base) T.speed = R.base;
 }
 
 /* 9. 山の上から1枚ずつ引き、向きを変えずに左右にめくって置く */
@@ -1021,10 +1083,12 @@ async function drawAll(tk){
   await say(R.kids
     ? (n===3 ? 'では、やまふだの いちばん うえから 1まいずつ ひくよ。じゅんびが できたら、やまふだを タップしてね。' : 'では、やまふだの いちばん うえから 1まい ひくよ。じゅんびが できたら、やまふだを タップしてね。')
     : (n===3 ? 'では、山札の上から一枚ずつ引いていきます。準備ができたら、山札に触れてください。' : 'では、山札の上から一枚を引きます。準備ができたら、山札に触れてください。'), tk, true);
-  if(!R.auto) T.speed = 1; // 早送りは「山札をタップ」が出るところで終わり
+  if(!R.auto) T.speed = R.base; // 早送りは「山札をタップ」が出るところで終わり
   $('#btn-skip').hidden = true;
+  R.phase = 'draw';
   for(let i=0;i<n;i++){
     if(!alive(tk)) return;
+    if(R.relayoutPending){ R.relayoutPending=false; relayoutStatic(); render(); }
     if(!R.auto){
       const hint=document.createElement('div'); hint.className='deck-hint'; hint.textContent=L('山札を\u200bタップ','やまふだを タップ'); table.appendChild(hint); layoutSlots();
       setAction(R.kids ? (i===0?'カードを ひく':`${i+1}まいめを ひく`) : (i===0?'カードを引く':`${i+1}枚目を引く`), true, () => R.waitTap && R.waitTap());
@@ -1037,7 +1101,7 @@ async function drawAll(tk){
   }
   if(!alive(tk)) return;
   await Promise.all([handTo(0, R.rest[0].x, -R.th*.5-R.hh*.2, 900), handTo(1, R.rest[1].x, -R.th*.5-R.hh*.2, 900)]);
-  T.speed = 1;
+  T.speed = R.base;
   const reading = { id: Date.now().toString(36)+Math.floor(rand()*1e4), ts: Date.now(), mode: sel.mode, theme: sel.theme, cards: R.drawn.map(c => ({i:c.i, rev:c.rev})) };
   if(R.kids){
     reading.kids = true;
@@ -1058,6 +1122,7 @@ table.addEventListener('click', e => {
 });
 async function drawOne(i, tk, last){
   const c = R.deck.shift(), s = R.slots[i], h = 1;
+  if(R.kids && !R.auto) T.speed = 1; // キッズでも、引く・めくる動きは通常の速さ(セリフは半分の速さに戻す)
   await handTo(h, R.deckPos.x, R.deckPos.y-R.H*.15, 420); if(!alive(tk)) return;
   Snd.place(); // 占い師の手が山札の一番上のカードに触れた瞬間
   c.z = 200+i;
@@ -1071,7 +1136,8 @@ async function drawOne(i, tk, last){
   const nm = R.kids ? KN(c.i) : CARDS[c.i].ja;
   const lab = $$('.slot-label', table)[i]; lab.querySelector('.nm').innerHTML = `${nm}<span class="ori${c.rev?' r':''}">${oriLabel(c.rev, R.kids)}</span>`; lab.classList.add('shown');
   handTo(h, R.rest[1].x, R.rest[1].y, 600);
-  // キッズ: 最後の1枚の文だけ「つぎへ」を待つ(それ以外は次の山札タップが合図になる)
+  if(R.kids && !R.auto) T.speed = R.base;
+  // キッズ: 最後の1枚の文だけ読む時間を取る(それ以外は次の山札タップまで表示されたまま)
   if(R.kids) await say(`${KPOS[sel.mode][i].l}の カードは「${nm}」。${c.rev ? 'さかさまに でたよ。' : 'まっすぐ でたよ。'}`, tk, !last);
   else await say(`${POS[sel.mode][i].l}の位置には「${CARDS[c.i].ja}」の${oriLabel(c.rev)}。`, tk);
 }
@@ -1109,6 +1175,7 @@ function summaryHTML(rd){
     <p>${tone} 今のあなたへの鍵は「${kw(n,2)}」です。</p>`;
 }
 function renderResult(rd, fromHistory){
+  $('#s-result').classList.toggle('kz', !!rd.kids);
   if(rd.kids) return renderKidsResult(rd, fromHistory);
   const pos = POS[rd.mode], tIdx = TK.indexOf(rd.theme), th = THEMES[rd.theme];
   const who = rd.mode===3 ? 'スタンダード(過去・現在・未来)' : '今日の運勢(1枚引き)';
@@ -1141,17 +1208,25 @@ function renderResult(rd, fromHistory){
     </div>
     <p class="note">タロットの意味はライダー・ウェイト版に基づいています。占いは楽しみとしてお使いください。</p>`;
   $('#res-top').onclick = () => show('title');
-  if(fromHistory) $('#res-back').onclick = () => { renderHistory(); show('history'); };
+  if(fromHistory) $('#res-back').onclick = () => goBack('history');
   else {
     $('#res-again').onclick = () => show('mode');
-    // 保存ボタンを押したときだけ「過去の結果」に残す(二重保存しない)
-    $('#res-save').onclick = () => {
-      if(!loadHist().some(r => r.id===rd.id)) saveReading(rd);
-      const b=$('#res-save'); b.disabled=true; b.textContent='保存しました';
-      $('#res-save-note').textContent='「過去の結果」からいつでも見返せます';
-    };
+    bindSave(rd, false);
   }
   if(fromHistory) backTarget = 'history';
+}
+// 保存ボタンを押したときだけ「過去の結果」に残す(二重保存しない)。保存に失敗したらボタンは押せるまま
+function bindSave(rd, k){
+  $('#res-save').onclick = () => {
+    const ok = loadHist().some(r => r.id===rd.id) || saveReading(rd);
+    const b=$('#res-save'), note=$('#res-save-note');
+    if(ok){
+      b.disabled=true; b.textContent = k ? 'のこしたよ' : '保存しました';
+      note.textContent = k ? '「まえの けっか」で いつでも みられるよ' : '「過去の結果」からいつでも見返せます';
+    } else {
+      note.textContent = k ? 'のこせなかったよ。もう いちど おしてみてね。' : '保存できませんでした。プライベートブラウズ中や空き容量が少ないと保存できないことがあります。';
+    }
+  };
 }
 // キッズモードの結果画面(ひらがな・大きな文字・よみあげ・ラッキー)
 function renderKidsResult(rd, fromHistory){
@@ -1192,20 +1267,21 @@ function renderKidsResult(rd, fromHistory){
     </div>
     <p class="note">うらないは たのしみとして あそんでね。</p>`;
   $('#res-top').onclick = () => show('title');
-  if(fromHistory){ $('#res-back').onclick = () => { renderHistory(); show('history'); }; backTarget = 'history'; }
+  if(fromHistory){ $('#res-back').onclick = () => goBack('history'); backTarget = 'history'; }
   else {
     $('#res-again').onclick = () => show('mode');
-    $('#res-save').onclick = () => {
-      if(!loadHist().some(r => r.id===rd.id)) saveReading(rd);
-      const b=$('#res-save'); b.disabled=true; b.textContent='のこしたよ';
-      $('#res-save-note').textContent='「まえの けっか」で いつでも みられるよ';
-    };
+    bindSave(rd, true);
   }
 }
 
 /* ---------- history ---------- */
-const loadHist = () => { const h=store.get('history', []); return Array.isArray(h) ? h : []; };
-function saveReading(rd){ const h=loadHist(); h.unshift(rd); store.set('history', h.slice(0,100)); }
+// 壊れた記録が1件あっても一覧全体が表示できなくならないよう、正しい形の記録だけを使う
+const validCard = x => x && Number.isInteger(x.i) && x.i>=0 && x.i<CARDS.length;
+const validReading = r => r && typeof r==='object' && typeof r.id==='string' && Number.isFinite(r.ts)
+  && (r.mode===1 || r.mode===3) && Array.isArray(r.cards) && r.cards.length===r.mode && r.cards.every(validCard)
+  && (r.kids ? r.theme in KTHEMES : r.theme in THEMES);
+const loadHist = () => { const h=store.get('history', []); return Array.isArray(h) ? h.filter(validReading) : []; };
+function saveReading(rd){ const h=loadHist(); h.unshift(rd); return store.set('history', h.slice(0,100)); }
 function renderHistory(){
   const h = loadHist(), list = $('#hist-list');
   if(!h.length){ list.innerHTML = kids ? `<div class="empty">まだ けっかは ないよ。<br>「うらなう」から カードを ひいてみよう。</div>` : `<div class="empty">まだ結果はありません。<br>トップの「占う」から最初の一枚を引いてみましょう。</div>`; return; }
@@ -1243,6 +1319,7 @@ function renderGuide(){
   $$('[data-card]', g).forEach(b => b.onclick = () => { renderDetail(+b.dataset.card, false); show('detail', 'guide'); });
 }
 function renderDetail(i, rev){
+  stopSpeak(); // 前後のカードへ移ったら、前のカードの読み上げは止める
   if(kids) return renderKidsDetail(i, rev);
   const c=CARDS[i], o=rev?c.rv:c.up;
   const s=$('#s-detail');
@@ -1252,11 +1329,13 @@ function renderDetail(i, rev){
       <h2>${c.ja}</h2>
       <div class="big${rev?' rev':''}" id="big"><img alt="${c.ja}" src="${CARD_IMG[i]}"></div>
     </div>
-    <div class="seg" role="group" aria-label="向き"><button aria-pressed="${!rev}" data-rev="0">正位置</button><button aria-pressed="${rev}" data-rev="1">逆位置</button></div>
-    <section class="block"><h3>キーワード</h3><p>${o.k}</p></section>
-    <section class="block"><h3>${oriLabel(rev)}の意味</h3><p>${o.m}</p></section>
-    <section class="block"><h3>テーマ別の意味</h3><ul class="tlist">${TK.map((k,j)=>`<li><b>${THEMES[k].l}</b><span>${o.t[j]}</span></li>`).join('')}</ul></section>
     <section class="block"><h3>絵のシンボル</h3><p>${c.sym}</p></section>
+    ${[false,true].map(r => { const x=r?c.rv:c.up; return `
+    <section class="block ori-block${r?' r':''}">
+      <div class="ori-head"><span class="mini${r?' rev':''}"><img alt="" src="${CARD_IMG[i]}"></span><div><h3>${oriLabel(r)}</h3><p class="ori-kw">${x.k}</p></div></div>
+      <h4>${oriLabel(r)}の意味</h4><p>${x.m}</p>
+      <h4>テーマ別の意味</h4><ul class="tlist">${TK.map((k,j)=>`<li><b>${THEMES[k].l}</b><span>${x.t[j]}</span></li>`).join('')}</ul>
+    </section>`; }).join('')}
     <div class="mode-pair">
       <button class="btn ghost" ${i===0?'disabled':''} data-nav="${i-1}">‹ ${i>0?CARDS[i-1].ja:''}</button>
       <button class="btn ghost" ${i===21?'disabled':''} data-nav="${i+1}">${i<21?CARDS[i+1].ja:''} ›</button>
@@ -1272,11 +1351,14 @@ function renderKidsDetail(i, rev){
       <h2>${k.ja}</h2>
       <div class="big${rev?' rev':''}" id="big"><img alt="${k.ja}" src="${CARD_IMG[i]}"></div>
     </div>
-    <div class="seg" role="group" aria-label="むき"><button aria-pressed="${!rev}" data-rev="0">まっすぐ</button><button aria-pressed="${rev}" data-rev="1">さかさま</button></div>
-    <section class="block"><h3>キーワード</h3><p>${o.k}</p></section>
-    <section class="block"><h3>${ori}の いみ</h3><p>${o.m}</p><div class="res-tools" style="margin-top:8px">${speakBtn(`${k.ja}。${ori}の いみ。${o.m}`)}</div></section>
-    <section class="block"><h3>テーマべつの いみ</h3><ul class="tlist">${KTK.map((t,j)=>`<li><b>${KTHEMES[t].l}</b><span>${o.t[j]}</span></li>`).join('')}</ul></section>
     <section class="block"><h3>えの せつめい</h3><p>${k.sym}</p><div class="res-tools" style="margin-top:8px">${speakBtn(k.sym)}</div></section>
+    ${[false,true].map(r => { const x=r?k.rv:k.up, ori=oriLabel(r, true); return `
+    <section class="block ori-block${r?' r':''}">
+      <div class="ori-head"><span class="mini${r?' rev':''}"><img alt="" src="${CARD_IMG[i]}"></span><div><h3>${ori}の とき</h3><p class="ori-kw">${x.k}</p></div></div>
+      <h4>${ori}の いみ</h4><p>${x.m}</p>
+      <div class="res-tools" style="margin-top:8px">${speakBtn(`${k.ja}。${ori}の いみ。${x.m}`)}</div>
+      <h4>テーマべつの いみ</h4><ul class="tlist">${KTK.map((t,j)=>`<li><b>${KTHEMES[t].l}</b><span>${x.t[j]}</span></li>`).join('')}</ul>
+    </section>`; }).join('')}
     <div class="mode-pair">
       <button class="btn ghost" ${i===0?'disabled':''} data-nav="${i-1}">‹ ${i>0?KN(i-1):''}</button>
       <button class="btn ghost" ${i===21?'disabled':''} data-nav="${i+1}">${i<21?KN(i+1):''} ›</button>
