@@ -212,6 +212,50 @@ body{margin:0}
 .confirm .no{color:var(--muted)}
 .empty{text-align:center;color:var(--muted);padding:40px 12px;border:1px dashed rgba(169,156,186,.3);border-radius:16px;line-height:1.9}
 
+/* キッズモード */
+.kids-toggle{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;margin-top:4px;border-radius:14px;border:1px dashed rgba(169,156,186,.45);color:var(--muted);font-size:15px;font-weight:700;letter-spacing:.06em}
+.kids-toggle .sw{position:relative;width:44px;height:24px;border-radius:12px;background:rgba(169,156,186,.3);transition:background .2s}
+.kids-toggle .sw::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.kids-toggle[aria-pressed="true"]{border-style:solid;border-color:#ffd36b;color:#ffd36b;background:rgba(255,211,107,.08)}
+.kids-toggle[aria-pressed="true"] .sw{background:#e6b64a}
+.kids-toggle[aria-pressed="true"] .sw::after{transform:translateX(20px)}
+.speak{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:99px;border:1px solid var(--gold);color:var(--gold);font-size:14px;font-weight:700;background:rgba(20,15,34,.6)}
+.say .speak{position:absolute;right:10px;top:6px;padding:2px 10px;font-size:13px}
+.lucky{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px;border-radius:16px;border:1px solid #ffd36b;background:linear-gradient(180deg,rgba(255,211,107,.14),rgba(255,211,107,.03))}
+.lucky h3{grid-column:1/-1;text-align:center;color:#ffd36b;font-size:18px;letter-spacing:.1em}
+.lucky div{text-align:center;padding:10px 6px;border-radius:12px;background:rgba(20,15,34,.55)}
+.lucky small{display:block;color:var(--muted);font-size:13px}
+.lucky b{display:block;font-family:var(--f-display);font-size:22px;color:var(--parch)}
+.lucky .dot{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1px solid rgba(255,255,255,.4)}
+.res-tools{display:flex;justify-content:flex-end;grid-column:1/-1;margin-top:-4px}
+body.kids .logo{font-size:32px;letter-spacing:.08em;margin-right:0}
+body.kids .say{min-height:120px}
+body.kids .say p{font-size:20px;line-height:1.7;min-height:68px;padding-right:4px}
+body.kids .say .who{font-size:14px}
+body.kids .btn{font-size:19px;letter-spacing:.06em}
+body.kids .mode b{font-size:22px}
+body.kids .mode-text span{font-size:15px}
+body.kids .choice b{font-size:21px}
+body.kids .choice span{font-size:15px}
+body.kids h2{font-size:24px}
+body.kids .lead{font-size:16px}
+body.kids .reading h3{font-size:22px}
+body.kids .kw{font-size:15px}
+body.kids .pill{font-size:14px}
+body.kids .reading .pos{font-size:16px}
+body.kids .reading .msg{font-size:19px;line-height:1.85}
+body.kids .reading .gen{font-size:16.5px;line-height:1.85}
+body.kids .summary p{font-size:18px}
+body.kids .block p,body.kids .tlist li{font-size:17px}
+body.kids .tlist li{grid-template-columns:7em minmax(0,1fr)}
+body.kids .g-item b{font-size:14px}
+body.kids .slot-label b{font-size:15px;letter-spacing:.05em}
+body.kids .slot-label .nm{font-size:13px}
+body.kids .slot-label .ori{font-size:12px}
+body.kids .h-text b{font-size:17px}
+body.kids .h-text span{font-size:13.5px}
+body.kids .note{font-size:14px}
+
 @media (prefers-reduced-motion: reduce){
   .fan img:nth-child(2),#table::after,.deck-hint,.start-hint{animation:none}
   .screen.enter{animation:none}
@@ -222,7 +266,7 @@ body{margin:0}
   <canvas id="stars" aria-hidden="true"></canvas>
   <div class="topbar">
     <button id="btn-back" hidden aria-label="戻る">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 3 5 8l5 5"/></svg>戻る
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 3 5 8l5 5"/></svg><span data-kid="もどる">戻る</span>
     </button>
     <span></span>
     <button id="btn-sound" aria-pressed="true" aria-label="サウンドの切り替え">
@@ -233,28 +277,29 @@ body{margin:0}
   <!-- タイトル -->
   <section class="screen" id="s-title"><div class="title-wrap">
     <div class="fan" aria-hidden="true"><img alt="" data-back><img alt="" data-back><img alt="" data-back></div>
-    <h1 class="logo">月影タロット</h1>
+    <h1 class="logo" data-kid="つきかげタロット">月影タロット</h1>
     <p class="title-sub">MAJOR ARCANA · RIDER–WAITE</p>
     <div class="menu">
-      <button class="btn primary" data-go="mode">占う</button>
-      <button class="btn" data-go="guide">カード(アルカナ)の説明</button>
-      <button class="btn" data-go="history">過去の結果</button>
+      <button class="btn primary" data-go="mode" data-kid="うらなう">占う</button>
+      <button class="btn" data-go="guide" data-kid="カードの せつめい">カード(アルカナ)の説明</button>
+      <button class="btn" data-go="history" data-kid="まえの けっか">過去の結果</button>
+      <button class="kids-toggle" id="btn-kids" aria-pressed="false"><span class="sw" aria-hidden="true"></span><span id="kids-label">キッズモード:オフ</span></button>
     </div>
-    <p class="foot">大アルカナ22枚・正位置/逆位置 · 占いは楽しみとしてお使いください</p>
+    <p class="foot" data-kid="22まいの カードで うらなうよ · うらないは たのしみとして あそんでね">大アルカナ22枚・正位置/逆位置 · 占いは楽しみとしてお使いください</p>
   </div></section>
 
   <!-- 引き方 -->
   <section class="screen" id="s-mode" hidden>
     <p class="eyebrow">Spread</p>
-    <h2>引き方を選んでください</h2>
+    <h2 data-kid="どうやって ひく?">引き方を選んでください</h2>
     <div class="mode-list">
       <button class="mode" data-mode="3">
         <span class="mini" aria-hidden="true"><img alt="" data-back><img alt="" data-back><img alt="" data-back></span>
-        <span class="mode-text"><b>スタンダード</b><span>3枚引き・過去/現在/未来<br>恋愛・仕事などテーマを選んで占う</span></span>
+        <span class="mode-text"><b data-kid="3まいで うらなう">スタンダード</b><span data-kid="まえ・いま・これからを みるよ<br>ともだちや がっこうの ことを うらなえるよ">3枚引き・過去/現在/未来<br>恋愛・仕事などテーマを選んで占う</span></span>
       </button>
       <button class="mode" data-mode="1">
         <span class="mini" aria-hidden="true"><img alt="" data-back></span>
-        <span class="mode-text"><b>今日の運勢</b><span>1枚引き(簡易版)<br>今日一日のテーマを占う</span></span>
+        <span class="mode-text"><b data-kid="きょうの うんせい">今日の運勢</b><span data-kid="1まいだけ ひくよ<br>きょうは どんな ひかな?">1枚引き(簡易版)<br>今日一日のテーマを占う</span></span>
       </button>
     </div>
   </section>
@@ -263,17 +308,17 @@ body{margin:0}
   <!-- テーマ -->
   <section class="screen" id="s-theme" hidden>
     <p class="eyebrow">Question</p>
-    <h2>何を占いますか?</h2>
+    <h2 data-kid="なにを うらなう?">何を占いますか?</h2>
     <div class="stack" id="theme-list"></div>
   </section>
 
   <!-- 儀式 -->
   <section class="screen" id="s-ritual" hidden>
-    <div class="say" aria-live="polite"><div class="who">占い師</div><p id="say-text"></p></div>
+    <div class="say" aria-live="polite"><div class="who" data-kid="うらないし">占い師</div><p id="say-text"></p><button class="speak" id="say-speak" hidden aria-label="よみあげる">🔊 よむ</button></div>
     <div id="table"></div>
     <div class="ritual-actions">
       <button class="btn primary" id="btn-act" disabled>しばらくお待ちください</button>
-      <button class="btn ghost" id="btn-skip">早送り</button>
+      <button class="btn ghost" id="btn-skip" data-kid="はやおくり">早送り</button>
     </div>
   </section>
 
@@ -283,8 +328,8 @@ body{margin:0}
   <!-- カードの説明 -->
   <section class="screen" id="s-guide" hidden>
     <p class="eyebrow">Major Arcana</p>
-    <h2>カードの説明</h2>
-    <p class="lead">カードをタップすると、正位置・逆位置の意味と絵のシンボルを読めます。</p>
+    <h2 data-kid="カードの せつめい">カードの説明</h2>
+    <p class="lead" data-kid="カードを タップすると、いみが わかるよ。">カードをタップすると、正位置・逆位置の意味と絵のシンボルを読めます。</p>
     <div class="grid" id="guide-grid"></div>
   </section>
   <section class="screen" id="s-detail" hidden></section>
@@ -292,7 +337,7 @@ body{margin:0}
   <!-- 過去の結果 -->
   <section class="screen" id="s-history" hidden>
     <p class="eyebrow">Records</p>
-    <h2>過去の結果</h2>
+    <h2 data-kid="まえの けっか">過去の結果</h2>
     <div class="stack" id="hist-list"></div>
   </section>
 </div>
@@ -425,6 +470,86 @@ const CARDS = [
   t:['あと一歩で進展しない関係。最後の一押しや決断が必要です。','詰めの甘さに注意。完成直前で気を緩めないで。','目標額まであと一歩。油断して使いすぎないように。','マンネリ気味の関係に新しい風を入れてみて。','最後の追い込みが鍵。中途半端にせずやり遂げて。','慢性的な疲れに注意。最後まで気を抜かず体調管理を。','仕上げの一年。やり残したことを片づければ次の扉が開きます。','詰めの甘さに注意の日。最後の確認を忘れずに。']}}
 ];
 
+/* ---------- キッズモード用データ(小学1年生向け・ひらがな/わかちがき) ---------- */
+const KTK = ['friend','school','family','tomorrow','today'];
+const KTHEMES = {
+  friend:{l:'ともだち',d:'ともだちとの こと',m:'♡'}, school:{l:'がっこう・べんきょう',d:'がっこうや べんきょうの こと',m:'✎'},
+  family:{l:'かぞく',d:'おうちの ひとの こと',m:'⌂'}, tomorrow:{l:'あしたの こと',d:'あしたは どんな ひ?',m:'☾'},
+  today:{l:'きょうの うんせい',d:'きょうは どんな ひ?',m:'☉'}
+};
+const KPOS = {3:[{l:'まえ',d:'これまでの こと'},{l:'いま',d:'いまの あなた'},{l:'これから',d:'これからの こと'}], 1:[{l:'きょう',d:'きょうの あなたへの カード'}]};
+const LUCKY_COLORS = [['あか','#e0524a'],['あお','#4a7be0'],['きいろ','#f2d04b'],['みどり','#4bb36a'],['ピンク','#f29ac0'],['むらさき','#9b6ad6'],['オレンジ','#f29a3c'],['みずいろ','#7fd0f0'],['しろ','#ffffff'],['きんいろ','#d6b36a']];
+const LUCKY_ITEMS = ['えんぴつ','ハンカチ','ぼうし','おりがみ','シール','えほん','ボール','リボン','どんぐり','クレヨン','けしゴム','ぬいぐるみ','すいとう','くつした','ノート'];
+/* t は KTK の順(ともだち, がっこう・べんきょう, かぞく, あしたの こと, きょうの うんせい) */
+const KIDS = [
+{ja:'ぐしゃ',sym:'たびに でる わかもの。そらを みあげて、たのしそうに あるいて いるよ。しろい いぬも いっしょだよ。',
+ up:{k:'げんき・はじめて',m:'あたらしい ことを はじめると いいよ。わくわくする きもちを たいせつにしてね。',t:['あたらしい ともだちが できるかも。じぶんから こえを かけてみよう。','はじめての ことに チャレンジすると いいよ。','かぞくと いっしょに あたらしい あそびを してみよう。','あしたは たのしい ことが まって いるよ。','いつもと ちがう ことを すると いい ひだよ。']},
+ rv:{k:'あわてんぼう・ちゅうい',m:'いそぎすぎると ころんじゃうかも。ゆっくり まわりを みてね。',t:['ともだちの はなしを さいごまで きいて あげてね。','わすれものに きを つけよう。','おうちの ひとの おはなしを よく きこうね。','あしたの じゅんびは まえの ひに しておこう。','あわてずに ゆっくり うごこうね。']}},
+{ja:'まじゅつし',sym:'いろいろな どうぐを もった まほうつかい。かたほうの てを そらに、もう かたほうを じめんに むけて いるよ。',
+ up:{k:'できる・やってみる',m:'あなたには すごい ちからが あるよ。やってみたら きっと できるよ。',t:['じぶんから「あそぼう」って いってみよう。','てを あげて はっぴょう してみよう。','おてつだいを すると とても よろこばれるよ。','やりたい ことが できる ひに なるよ。','おもいついたら すぐ やってみよう。']},
+ rv:{k:'じゅんび・じしん',m:'ちょっと じしんが ないみたい。じゅんびを すれば だいじょうぶだよ。',t:['ほんとうの きもちを すなおに いおうね。','わからない ことは せんせいに きいてみよう。','うそを つかずに しょうじきに はなそうね。','じゅんびを しっかり すれば うまく いくよ。','はじめる まえに もちものを たしかめよう。']}},
+{ja:'じょきょうこう',sym:'しずかに すわって いる おんなの ひと。てには たいせつな まきものを もって いるよ。あしもとには おつきさまが あるよ。',
+ up:{k:'しずか・かんがえる',m:'しずかに かんがえると、こたえが みえて くるよ。こころの こえを きいてみてね。',t:['ともだちの きもちを かんがえて あげよう。','しずかに ほんを よむと いいよ。','おうちの ひとと ゆっくり おはなし しよう。','あしたは いい ことを ひらめく ひだよ。','おちついて すごすと いい ひだよ。']},
+ rv:{k:'もやもや・きもち',m:'こころが もやもや しているかも。だれかに はなすと すっきり するよ。',t:['いいたい ことが あったら やさしく つたえよう。','わからない ままに しないでね。','こまった ことは おうちの ひとに はなそうね。','あしたは まわりの ひとに そうだん してみよう。','むりを しないで、ひとやすみ しようね。']}},
+{ja:'じょてい',sym:'おはなと みどりに かこまれた やさしい じょおうさま。ゆったり すわって にこにこ しているよ。',
+ up:{k:'やさしさ・ゆたか',m:'やさしい きもちで いっぱいの ときだよ。みんなに やさしく すると しあわせが ふえるよ。',t:['ともだちに やさしく すると なかよしに なれるよ。','えや こうさくが じょうずに できそう。','かぞくと いっしょに ごはんを たのしもう。','あしたは にこにこ できる ひだよ。','おいしい ものを たべると げんきに なるよ。']},
+ rv:{k:'なまけんぼう・わがまま',m:'ちょっと なまけんぼうに なって いるかも。できる ことから やってみよう。',t:['わがままを いいすぎないように しようね。','しゅくだいを あとまわしに しないでね。','おうちの ひとの おてつだいを してみよう。','あしたは はやね はやおきを してみよう。','おかしの たべすぎに きを つけよう。']}},
+{ja:'こうてい',sym:'りっぱな いすに すわった おうさま。よろいを きて、みんなを まもって いるよ。',
+ up:{k:'しっかり・まもる',m:'しっかり がんばれる ときだよ。きまりを まもると うまく いくよ。',t:['こまって いる ともだちを たすけて あげよう。','きまりを まもると せんせいに ほめられるよ。','おうちの きまりを まもろうね。','あしたは リーダーに なれる ひだよ。','やると きめた ことを さいごまで やろう。']},
+ rv:{k:'いばりんぼう・がんこ',m:'じぶんの いけんばかりに なって いないかな。みんなの はなしも きいてみよう。',t:['ともだちに いばらないように しようね。','ひとりで がんばりすぎないでね。','おうちの ひとと けんか したら あやまろうね。','あしたは みんなの いけんを きいてみよう。','いらいら したら しんこきゅう しよう。']}},
+{ja:'きょうこう',sym:'えらい おぼうさんが、ふたりの ひとに たいせつな ことを おしえて いるよ。',
+ up:{k:'まなぶ・おしえてもらう',m:'せんせいや おとなの ひとから、たいせつな ことを おしえて もらえる ときだよ。',t:['ともだちとの やくそくを まもろうね。','せんせいの おはなしを よく きくと いいよ。','おじいちゃんや おばあちゃんに おはなしを きいてみよう。','あしたは あたらしい ことを ならえる ひだよ。','「ありがとう」を たくさん いおうね。']},
+ rv:{k:'きゅうくつ・じぶんらしく',m:'きまりが きゅうくつに かんじるかも。じぶんらしさも たいせつにしてね。',t:['みんなと ちがっても だいじょうぶだよ。','わからない ところは もう いちど きいてみよう。','おうちの ひとに きもちを はなしてみよう。','あしたは じぶんの やりかたを ためしてみよう。','すきな ことを ひとつ してみよう。']}},
+{ja:'こいびと',sym:'てんしが みまもる なかで、ふたりの ひとが むかいあって いるよ。なかよしの カードだよ。',
+ up:{k:'なかよし・えらぶ',m:'なかよしの きもちが ひろがる ときだよ。すきな ことを えらぶと いいよ。',t:['ともだちと もっと なかよしに なれるよ。','すきな べんきょうを がんばると たのしいよ。','かぞくと いっしょに あそぶと たのしいよ。','あしたは うれしい であいが あるかも。','すきな ほうを えらぶと いい ひだよ。']},
+ rv:{k:'まよう・すれちがい',m:'どっちに しようか まよって いるかも。じぶんの きもちを たいせつに えらんでね。',t:['ともだちと すれちがったら、はなしあおうね。','あそびと べんきょうの じゅんばんを きめよう。','かぞくに「だいすき」って つたえてみよう。','あしたは ゆっくり きめれば だいじょうぶ。','まよったら、おうちの ひとに きいてみよう。']}},
+{ja:'せんしゃ',sym:'にひきの スフィンクスが ひく くるまに のった せんし。まえに むかって すすんで いくよ。',
+ up:{k:'すすむ・かつ',m:'まえに どんどん すすめる ときだよ。がんばれば きっと かてるよ。',t:['ともだちと いっしょに たくさん あそべるよ。','かけっこや スポーツで かつやく できそう。','かぞくで おでかけ すると たのしいよ。','あしたは がんばった ことが うまく いくよ。','げんき いっぱいに うごける ひだよ。']},
+ rv:{k:'あせる・ブレーキ',m:'いそぎすぎて いるかも。ちょっと とまって まわりを みてね。',t:['ともだちと きょうそう しすぎないでね。','あわてずに ていねいに やろう。','おうちで ゆっくり やすむのも たいせつだよ。','あしたは あわてずに いこうね。','はしる ときは まわりに きを つけよう。']}},
+{ja:'ちから',sym:'やさしい おんなの ひとが、ライオンを そっと なでて いるよ。やさしさが いちばん つよい ちからだよ。',
+ up:{k:'やさしい つよさ・がまん',m:'やさしい きもちが いちばん つよい ちからだよ。がまん できる あなたは すごいよ。',t:['ないて いる ともだちに やさしく しよう。','にがてな ことも あきらめずに がんばれるよ。','ちいさい こに やさしく しよう。','あしたは ゆうきが でる ひだよ。','こわくても いっぽ ふみだせる ひだよ。']},
+ rv:{k:'じしんが ない・こわい',m:'ちょっと こわい きもちが あるかも。あなたは だいじょうぶ。ゆっくりで いいよ。',t:['おこりそうに なったら、ひとやすみ しようね。','できない ことが あっても だいじょうぶだよ。','おうちの ひとに ぎゅっと してもらおう。','あしたは ちいさな ことから がんばろう。','むりを しないで、すこし ずつ やろうね。']}},
+{ja:'いんじゃ',sym:'ランタンを もった おじいさんが、やまの うえで ひかりを てらして いるよ。',
+ up:{k:'ひとりの じかん・かんがえる',m:'ひとりで じっくり かんがえると、いい ことに きづける ときだよ。',t:['ともだちの いい ところを さがしてみよう。','ひとりで こつこつ やると よく わかるよ。','おじいちゃんや おばあちゃんと おはなし しよう。','あしたは しずかに すごすと いい ひだよ。','すきな ほんを よんでみよう。']},
+ rv:{k:'さみしい・とじこもる',m:'ひとりで さみしく なって いるかも。ともだちや かぞくに こえを かけてみてね。',t:['ともだちを あそびに さそってみよう。','わからない ことは ひとりで なやまず きこうね。','かぞくと いっしょに すごそう。','あしたは だれかと いっしょに なにか しよう。','そとに でて あそんでみよう。']}},
+{ja:'うんめいのわ',sym:'くるくる まわる おおきな わ。まわりには ふしぎな いきものたちが いるよ。',
+ up:{k:'チャンス・ラッキー',m:'ラッキーな ことが やってくる ときだよ。チャンスを のがさないでね。',t:['あたらしい ともだちと であえるかも。','いい ことが おこりそうな よかんだよ。','かぞくに うれしい ことが ありそう。','あしたは ラッキーな ひに なるよ。','いい ことが ぐるっと まわって くる ひだよ。']},
+ rv:{k:'うまく いかない・まつ',m:'ちょっと うまく いかない ときかも。でも わは また まわるから だいじょうぶ。',t:['けんか しても、また なかなおり できるよ。','うまく いかなくても もう いちど やってみよう。','かぞくと いっしょに いれば だいじょうぶ。','あしたは きっと いい ことが あるよ。','いつもどおり すごせば だいじょうぶ。']}},
+{ja:'せいぎ',sym:'かたてに てんびん、もう かたてに けんを もった ひと。ただしい ことを きめて いるよ。',
+ up:{k:'ただしい・ちゃんと',m:'ただしい ことを すると、いい けっかに なるよ。',t:['ともだちと はんぶんこ しよう。','ていねいに やると ちゃんと できるよ。','おうちの ひとと やくそくを きめよう。','あしたは がんばりを みとめて もらえる ひだよ。','じゅんばんを まもると いい ひだよ。']},
+ rv:{k:'ずるい・かたよる',m:'ずるい ことを したく なっても がまんしてね。しょうじきが いちばんだよ。',t:['ともだちに いじわるを しないでね。','ずるを しないで じぶんの ちからで やろう。','おうちの ひとに しょうじきに はなそうね。','あしたは ちゃんと あやまれたら すっきり するよ。','ひとの せいに しないようにね。']}},
+{ja:'つるされたおとこ',sym:'きに さかさまに ぶらさがった おとこの ひと。でも かおは おちついて いるよ。ちがう みかたを する カードだよ。',
+ up:{k:'ちがう みかた・まつ',m:'いまは まつ ときだよ。ちがう ほうから みると、いい ことに きづけるよ。',t:['ともだちの きもちに なって かんがえてみよう。','わからない もんだいは ちがう やりかたで といてみよう。','おうちの ひとを てつだうと いい ことが あるよ。','あしたは あせらず まてば うまく いくよ。','ゆっくり すごすと いい ひだよ。']},
+ rv:{k:'がまんしすぎ・うごけない',m:'がまんしすぎて つかれて いるかも。むりを しないでね。',t:['いやな ことは「いや」って いって いいんだよ。','つかれたら ひとやすみ しようね。','おうちの ひとに あまえても いいよ。','あしたは すこし うごいて みよう。','すきな ことを して げんきを だそう。']}},
+{ja:'しにがみ',sym:'しろい うまに のった がいこつの きし。こわそうに みえるけど、「おわりと はじまり」の カードだよ。',
+ up:{k:'おわりと はじまり・かわる',m:'なにかが おわって、あたらしい ことが はじまる ときだよ。こわく ないよ。',t:['あたらしい なかまが できるかも。','あたらしい べんきょうが はじまるよ。','おへやを かたづけると すっきり するよ。','あしたは あたらしい きもちで スタート できるよ。','いらない ものを かたづけると いい ひだよ。']},
+ rv:{k:'かわれない・ぐずぐず',m:'かわるのが ちょっと こわいかも。すこし ずつ でも だいじょうぶだよ。',t:['いつもと ちがう ともだちとも あそんでみよう。','にがてな ことにも ちょっとだけ チャレンジ しよう。','おうちの ひとと いっしょなら こわく ないよ。','あしたは ちいさな ことを ひとつ かえてみよう。','あたらしい ことを ひとつ ためしてみよう。']}},
+{ja:'せっせい',sym:'てんしが ふたつの カップで みずを うつしかえて いるよ。ちょうど いい バランスの カードだよ。',
+ up:{k:'ちょうど いい・なかよく',m:'なにごとも ちょうど いいのが いちばんだよ。みんなと なかよく できるよ。',t:['ともだちと なかよく いっしょに あそべるよ。','すこし ずつ こつこつ やると いいよ。','かぞくと おだやかに すごせるよ。','あしたは おちついた いい ひだよ。','ごはんを バランスよく たべよう。']},
+ rv:{k:'やりすぎ・バランス',m:'なにかを やりすぎて いるかも。ほどほどが いいよ。',t:['いけんが あわなくても、ともだちの はなしを きこうね。','ゲームの しすぎに きを つけようね。','かぞくとの じかんを たいせつに しよう。','あしたは ゆっくり やすもう。','すききらいを しないで たべよう。']}},
+{ja:'あくま',sym:'つのが ある あくまと、くさりに つながれた ふたり。でも くさりは ゆるくて、じぶんで はずせるんだよ。',
+ up:{k:'ついつい・ゆうわく',m:'ついつい あまい ことに まけそうに なる ときだよ。「やめよう」って おもえたら すごいよ。',t:['わるい さそいには「やめよう」と いおうね。','あそびすぎに きを つけよう。','おうちの ひとの いう ことを きこうね。','あしたは ゲームの じかんを まもろう。','おかしの たべすぎに ちゅうい だよ。']},
+ rv:{k:'ぬけだす・じゆう',m:'わるい くせから ぬけだせる ときだよ。じぶんで きめられる あなたは すごいよ。',t:['ほんとうに なかよしの ともだちが わかるよ。','やめたかった くせを やめられるよ。','かぞくに ほめて もらえるかも。','あしたは すっきり した きもちで すごせるよ。','あたらしい いい しゅうかんを はじめよう。']}},
+{ja:'とう',sym:'かみなりが おちて、たかい とうが こわれて いるよ。びっくりする ことが おこる カードだよ。',
+ up:{k:'びっくり・きを つける',m:'びっくりする ことが あるかも。でも おちついて いれば だいじょうぶだよ。',t:['けんか しても、すぐ なかなおり しようね。','よていが かわっても あわてないでね。','こまったら すぐ おうちの ひとに いおうね。','あしたは ちょっと きを つけて すごそう。','けがに きを つけようね。']},
+ rv:{k:'だいじょうぶ・やりなおす',m:'たいへんな ことが あっても、もう いちど やりなおせるよ。',t:['けんか しても なかなおり できるよ。','まちがえても やりなおせば だいじょうぶ。','かぞくが まもって くれるよ。','あしたは もう だいじょうぶだよ。','すこし ずつ もとどおりに なるよ。']}},
+{ja:'ほし',sym:'よぞらに かがやく おおきな ほし。おんなの ひとが いけに みずを そそいで いるよ。ゆめと きぼうの カードだよ。',
+ up:{k:'ゆめ・きぼう',m:'ゆめが かなう よかんが する ときだよ。おねがいごとを してみてね。',t:['ともだちと ゆめの はなしを してみよう。','がんばって いる ことが うまく いくよ。','かぞくと いっしょに ほしを みてみよう。','あしたは きらきら した ひに なるよ。','おねがいごとを かいてみよう。']},
+ rv:{k:'がっかり・あきらめない',m:'ちょっと がっかり する ことが あるかも。でも ゆめは きえて いないよ。',t:['ともだちに はげまして もらおう。','あきらめずに つづけようね。','おうちの ひとに おうえん してもらおう。','あしたは きっと げんきに なれるよ。','はやく ねて げんきを だそう。']}},
+{ja:'つき',sym:'よるの みちを おつきさまが てらして いるよ。いぬと おおかみが つきに むかって ほえて いるよ。',
+ up:{k:'ふあん・ふしぎ',m:'よく わからなくて ふあんに なる ときかも。おちついて ゆっくり たしかめてね。',t:['うわさは しんじないで、ともだちに きいてみよう。','わからない ところは せんせいに きこうね。','ふあんな ときは おうちの ひとに はなそう。','あしたは ゆっくり よく みて すごそう。','よる はやく ねると すっきり するよ。']},
+ rv:{k:'すっきり・わかる',m:'もやもやが はれて、すっきり する ときだよ。',t:['ともだちの ほんとうの きもちが わかるよ。','わからなかった ことが わかるように なるよ。','かぞくと なかよく すごせるよ。','あしたは すっきり した きもちで すごせるよ。','きに なって いた ことが かいけつ しそう。']}},
+{ja:'たいよう',sym:'おひさまの したで、しろい うまに のった こどもが にこにこ しているよ。いちばん あかるい カードだよ。',
+ up:{k:'にこにこ・だいせいこう',m:'とっても いい ことが ある ときだよ。えがおで いると もっと しあわせに なるよ。',t:['ともだちと たくさん わらえるよ。','がんばった ことが うまく いくよ。','かぞく みんなが にこにこ できるよ。','あしたは さいこうの ひに なるよ。','そとで あそぶと げんきが でるよ。']},
+ rv:{k:'くもり・ひとやすみ',m:'おひさまが くもに かくれて いるみたい。すこし まてば また はれるよ。',t:['ともだちに やさしく すると、また なかよく なれるよ。','あせらず つづければ できるように なるよ。','おうちで ゆっくり やすもう。','あしたは また げんきに なれるよ。','すきな ことを して げんきを ためよう。']}},
+{ja:'しんぱん',sym:'てんしが ラッパを ふいて、ひとびとが めを さまして いるよ。',
+ up:{k:'もう いちど・めざめる',m:'まえに できなかった ことが、こんどは できる ときだよ。',t:['ひさしぶりの ともだちと あえるかも。','まえに できなかった もんだいが とけるよ。','かぞくから うれしい おしらせが あるかも。','あしたは いい おしらせが とどくかも。','もう いちど チャレンジ してみよう。']},
+ rv:{k:'くよくよ・まえを むく',m:'まえの ことを くよくよ して いるかも。まえを むいて いこうね。',t:['けんか した ことは もう ゆるして あげよう。','しっぱい しても つぎ がんばれば いいよ。','おうちの ひとに きもちを はなそう。','あしたは あたらしい きもちで いこう。','ちいさな ことから きめて いこう。']}},
+{ja:'せかい',sym:'わっかの なかで おどる ひと。まわりには てんしや どうぶつが いるよ。ぜんぶが うまく いく カードだよ。',
+ up:{k:'できた・さいこう',m:'がんばった ことが ぜんぶ うまく いく ときだよ。おめでとう!',t:['みんなと なかよく できるよ。','もくひょうが かなうよ。','かぞくで たのしい じかんが すごせるよ。','あしたは さいこうの ひに なるよ。','やりたい ことが ぜんぶ できそう。']},
+ rv:{k:'あと すこし・さいごまで',m:'あと すこしで できるよ。さいごまで がんばろうね。',t:['ともだちに もう すこし やさしく しよう。','さいごまで ていねいに やろうね。','おてつだいを さいごまで やってみよう。','あしたは あと すこしで うまく いくよ。','わすれものが ないか たしかめよう。']}}
+];
+
 /* ---------- utilities ---------- */
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
@@ -434,10 +559,41 @@ const store = {
   get(k,d){ try{ const v=localStorage.getItem('tsukikage.'+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
   set(k,v){ try{ localStorage.setItem('tsukikage.'+k, JSON.stringify(v)); }catch(e){} }
 };
-const oriLabel = rev => rev ? '逆位置' : '正位置';
+const oriLabel = (rev, k) => k ? (rev ? 'さかさま' : 'まっすぐ') : (rev ? '逆位置' : '正位置');
 const fmtDate = ts => { const d=new Date(ts); return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
 
 $$('img[data-back]').forEach(i => i.src = BACK_IMG);
+
+/* ---------- キッズモード ---------- */
+let kids = store.get('kids', false) === true;
+const KN = i => KIDS[i].ja; // キッズ用のカード名
+// 読み上げ(端末の音声合成)。使えない端末ではボタンを出さない
+const canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+function speak(text){
+  if(!canSpeak) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text).replace(/[「」『』▶]/g,''));
+    u.lang = 'ja-JP'; u.rate = .9; u.pitch = 1.1;
+    const v = speechSynthesis.getVoices().find(v => /^ja/i.test(v.lang)); if(v) u.voice = v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function stopSpeak(){ if(canSpeak) try{ speechSynthesis.cancel(); }catch(e){} }
+const speakBtn = text => canSpeak ? `<button class="speak" data-speak="${esc(text)}" aria-label="よみあげる">🔊 よむ</button>` : '';
+document.addEventListener('click', e => { const b=e.target.closest('[data-speak]'); if(b) speak(b.dataset.speak); });
+// 画面の文字を切り替える(data-kid に子ども向けの文、元の文は data-adult に保存)
+$$('[data-kid]').forEach(el => el.dataset.adult = el.innerHTML);
+function applyMode(){
+  document.body.classList.toggle('kids', kids);
+  $$('[data-kid]').forEach(el => el.innerHTML = kids ? el.dataset.kid : el.dataset.adult);
+  const b=$('#btn-kids'); b.setAttribute('aria-pressed', kids); $('#kids-label').textContent = kids ? 'キッズモード:オン' : 'キッズモード:オフ';
+  $('#btn-back').setAttribute('aria-label', kids ? 'もどる' : '戻る');
+  if(typeof updateSoundBtn === 'function' && $('#sound-label')) updateSoundBtn();
+  if(typeof renderThemes === 'function') renderThemes();
+  $('#guide-grid').innerHTML = ''; // 説明画面は次に開いたときに作り直す
+}
+$('#btn-kids').addEventListener('click', () => { kids = !kids; store.set('kids', kids); applyMode(); });
 
 /* ---------- sound (Web Audio で生成する神秘的なアンビエント) ---------- */
 const Snd = {
@@ -565,7 +721,7 @@ const Snd = {
     this.on ? this.startBgm() : this.stopBgm();
   }
 };
-function updateSoundBtn(){ const b=$('#btn-sound'); b.setAttribute('aria-pressed', Snd.on); $('#sound-label').textContent = Snd.on ? 'BGM ON' : 'BGM OFF'; }
+function updateSoundBtn(){ const b=$('#btn-sound'); b.setAttribute('aria-pressed', Snd.on); $('#sound-label').textContent = kids ? (Snd.on ? 'おと オン' : 'おと オフ') : (Snd.on ? 'BGM ON' : 'BGM OFF'); }
 updateSoundBtn();
 document.addEventListener('pointerdown', function first(e){ if(e.target.closest('#btn-sound')) return; Snd.unlock(); document.removeEventListener('pointerdown', first, true); }, true);
 $('#btn-sound').addEventListener('click', () => { if(Snd.on && !Snd.playing){ Snd.unlock(); return; } Snd.toggle(); });
@@ -590,6 +746,7 @@ const sel = { mode:3, theme:'love' };
 let backTarget = null;
 function show(id, back){
   if(current==='ritual' && id!=='ritual') stopRitual();
+  stopSpeak();
   $$('.screen').forEach(s => { const on = s.id==='s-'+id; s.hidden = !on; if(on){ s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter'); s.scrollTop=0; } });
   current = id; backTarget = back ?? null;
   $('#btn-back').hidden = (id==='title');
@@ -607,8 +764,11 @@ $$('[data-mode]').forEach(b => b.addEventListener('click', () => {
 }));
 // ニックネーム機能は廃止。以前に保存された名前は消しておく
 try{ localStorage.removeItem('tsukikage.nick'); }catch(e){}
-$('#theme-list').innerHTML = TK.filter(k=>k!=='today').map(k => `<button class="choice" data-theme="${k}"><span class="mark" aria-hidden="true">${THEMES[k].m}</span><span><b>${THEMES[k].l}</b><span>${THEMES[k].d}</span></span></button>`).join('');
-$$('[data-theme]').forEach(b => b.addEventListener('click', () => { sel.theme=b.dataset.theme; startRitual(); }));
+function renderThemes(){
+  const keys = kids ? KTK : TK, TH = kids ? KTHEMES : THEMES;
+  $('#theme-list').innerHTML = keys.filter(k=>k!=='today').map(k => `<button class="choice" data-theme="${k}"><span class="mark" aria-hidden="true">${TH[k].m}</span><span><b>${TH[k].l}</b><span>${TH[k].d}</span></span></button>`).join('');
+  $$('[data-theme]').forEach(b => b.addEventListener('click', () => { sel.theme=b.dataset.theme; startRitual(); }));
+}
 
 /* ---------- animation engine ---------- */
 const E = { io:p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2, out:p=>1-Math.pow(1-p,3), lin:p=>p };
@@ -662,10 +822,16 @@ function layoutSlots(){
   // 「山札をタップ」:山札と並べる枠の間のすき間の中央。すき間が狭い画面では山札の右横に出す
   const hint=$('.deck-hint', table);
   if(hint){
-    const hh=hint.offsetHeight||24, hw=hint.offsetWidth||160;
+    Object.assign(hint.style, {whiteSpace:'nowrap', width:'auto', textAlign:'center'});
+    let hh=hint.offsetHeight||24; const hw=hint.offsetWidth||160;
     const top=R.th/2+R.deckPos.y+R.H/2, bottom=R.th/2+R.slots[0].y-R.H/2;
     if(bottom-top >= hh+8) hint.style.transform=`translate(${R.tw/2+R.deckPos.x-hw/2}px,${(top+bottom-hh)/2}px)`;
-    else hint.style.transform=`translate(${Math.min(R.tw-hw-6, R.tw/2+R.deckPos.x+R.W/2+10)}px,${R.th/2+R.deckPos.y-hh/2}px)`;
+    else {
+      // 山札の右横に出す。入りきらないときは「やまふだを/タップ」のように2行に折り返す
+      const left = R.tw/2+R.deckPos.x+R.W/2+10, avail = R.tw-left-6;
+      if(hw > avail){ Object.assign(hint.style, {whiteSpace:'normal', wordBreak:'keep-all', width:avail+'px', textAlign:'left'}); hh=hint.offsetHeight; }
+      hint.style.transform=`translate(${hw > avail ? left : Math.min(R.tw-hw-6, left)}px,${R.th/2+R.deckPos.y-hh/2}px)`;
+    }
   }
   // 「画面をタップ」: 並べる枠の名前の下から台の下端までの中央
   const sh=$('.start-hint', table);
@@ -693,8 +859,11 @@ function render(){
 
 function stopRitual(){ R.active=false; R.token++; T.tweens.length=0; T.ups.clear(); T.speed=1; table.innerHTML=''; R.waitTap=null; R.waitStart=null; }
 const alive = tk => tk===R.token;
+const L = (adult, kid) => R.kids ? kid : adult; // 儀式中のセリフ・ボタン文言を大人用/キッズ用で切り替え
 
-async function say(text, tk){
+// キッズモードでは、文が出きったら「つぎへ」を押すまで次の文に進まない(noWait: 直後に別の操作待ちがある文)
+async function say(text, tk, noWait){
+  R.line = text; stopSpeak();
   const el=$('#say-text'); el.textContent=''; const o={n:0}; let shown=0;
   // 文字が出ている間、3文字ごとに「決定ボタンを押す」を短く鳴らす(句読点・記号では鳴らさない)
   const up=()=>{
@@ -703,8 +872,15 @@ async function say(text, tk){
     shown=n; el.textContent=text.slice(0,n);
   };
   T.ups.add(up); await tween(o,{n:text.length}, text.length*42, E.lin); T.ups.delete(up); el.textContent=text;
+  if(R.kids && !noWait && alive(tk)){
+    const b=$('#btn-act'), prev={t:b.textContent, d:b.disabled, f:b.onclick};
+    await new Promise(res => setAction('つぎへ ▶', true, () => res()));
+    if(alive(tk)){ b.textContent=prev.t; b.disabled=prev.d; b.onclick=prev.f; }
+    return;
+  }
   await wait(450);
 }
+$('#say-speak').addEventListener('click', () => speak(R.line || $('#say-text').textContent));
 function setAction(label, enabled, fn){ const b=$('#btn-act'); b.textContent=label; b.disabled=!enabled; b.onclick=fn||null; }
 const handTo = (i, x, y, ms=520, ease=E.io) => tween(R.hands[i], {x,y}, ms, ease);
 const rPiles = (pile, px, py, ms=520, zBase=10) => Promise.all(pile.map((c,k) => {
@@ -715,9 +891,11 @@ const rPiles = (pile, px, py, ms=520, zBase=10) => Promise.all(pile.map((c,k) =>
 function startRitual(){
   show('ritual'); stopRitual();
   R.active=true; const tk=++R.token; R.auto=false; T.speed=1; R.drawn=[];
+  R.kids = kids; R.line = '';
+  $('#say-speak').hidden = !(R.kids && canSpeak);
   table.innerHTML='';
   // slots & labels
-  const pos = POS[sel.mode];
+  const pos = (R.kids ? KPOS : POS)[sel.mode];
   pos.forEach(p => {
     const s=document.createElement('div'); s.className='slot'; table.appendChild(s);
     const l=document.createElement('div'); l.className='slot-label'; l.innerHTML=`<b>${p.l}</b><span class="nm"></span>`; table.appendChild(l);
@@ -734,7 +912,8 @@ function startRitual(){
   R.hands.forEach((h,i) => { h.x = R.rest[i].x*1.1; h.y = -R.th*.5 - R.hh*.3; });
   R.cards.forEach(c => { c.x += R.deckPos.x*0; c.y += 0; });
   render(); kick();
-  setAction('しばらくお待ちください', false);
+  $('#say-text').textContent='';
+  setAction(L('しばらくお待ちください','ちょっと まってね'), false);
   $('#btn-skip').hidden=false;
   ritual(tk).catch(()=>{});
 }
@@ -743,20 +922,22 @@ function startRitual(){
 $('#btn-skip').addEventListener('click', () => { T.speed = 5; $('#btn-skip').hidden=true; });
 
 async function ritual(tk){
-  const th = THEMES[sel.theme].l;
+  const th = (R.kids ? KTHEMES : THEMES)[sel.theme].l;
   await Promise.all([handTo(0,R.rest[0].x,R.rest[0].y,900,E.out), handTo(1,R.rest[1].x,R.rest[1].y,900,E.out)]);
   if(!alive(tk)) return;
-  await say(sel.mode===3 ? `ようこそ。今宵は「${th}」を占いましょう。心の中で、問いを思い浮かべてください。` : `ようこそ。一枚のカードで「今日の運勢」を占いましょう。今日一日のことを思い浮かべてください。`, tk);
+  await say(R.kids
+    ? (sel.mode===3 ? `こんにちは。きょうは「${th}」に ついて うらなうよ。こころの なかで、しりたい ことを おもいうかべてね。` : `こんにちは。1まいの カードで「きょうの うんせい」を うらなうよ。きょうの ことを おもいうかべてね。`)
+    : (sel.mode===3 ? `ようこそ。今宵は「${th}」を占いましょう。心の中で、問いを思い浮かべてください。` : `ようこそ。一枚のカードで「今日の運勢」を占いましょう。今日一日のことを思い浮かべてください。`), tk, true);
   if(!alive(tk)) return;
   // 読み終わるまで待つ: タップされたらカードを混ぜ始める
   const pop=document.createElement('div'); pop.className='start-hint';
-  pop.textContent='画面をタップ';
+  pop.textContent=L('画面をタップ','がめんを タップ');
   table.appendChild(pop); layoutSlots();
-  setAction('カードを混ぜる', true, () => R.waitStart && R.waitStart());
+  setAction(L('カードを混ぜる','カードを まぜる'), true, () => R.waitStart && R.waitStart());
   await new Promise(res => { R.waitStart = () => { R.waitStart=null; res(); }; });
   pop.remove();
   if(!alive(tk)) return;
-  setAction('しばらくお待ちください', false);
+  setAction(L('しばらくお待ちください','ちょっと まってね'), false);
   await wash(tk); if(!alive(tk)) return;
   await cut(tk); if(!alive(tk)) return;
   await drawAll(tk);
@@ -766,7 +947,7 @@ async function ritual(tk){
 const WASH_SPEED = 1.25; // シャッフル(ウォッシュ)とカットは 1.25 倍速
 async function wash(tk){
   if(T.speed < WASH_SPEED) T.speed = WASH_SPEED;
-  const sayP = say('カードを机に広げて、混ぜていきます……あなたの想いを、カードに映してください。', tk);
+  const sayP = say(L('カードを机に広げて、混ぜていきます……あなたの想いを、カードに映してください。','カードを ひろげて まぜるよ。ぐるぐる ぐるぐる……カードに おねがいを とどけてね。'), tk);
   const RAD = Math.min(R.tw, R.th)*.36;
   Snd.riffle();
   await Promise.all(R.cards.map(c => {
@@ -810,7 +991,7 @@ async function wash(tk){
 /* 8. カット: 山を3つに分けて重ね直す */
 async function cut(tk){
   if(T.speed < WASH_SPEED) T.speed = WASH_SPEED;
-  const sayP = say('山札を三つに分けて、重ね直します。', tk);
+  const sayP = say(L('山札を三つに分けて、重ね直します。','やまふだを 3つに わけて、また かさねるよ。'), tk);
   await handTo(0, R.rest[0].x, R.rest[0].y, 500);
   const d=R.deck, a=6+Math.floor(rand()*5), b=6+Math.floor(rand()*5);
   const A=d.slice(0,a), B=d.slice(a,a+b), C=d.slice(a+b);
@@ -837,29 +1018,37 @@ async function cut(tk){
 /* 9. 山の上から1枚ずつ引き、向きを変えずに左右にめくって置く */
 async function drawAll(tk){
   const n = POS[sel.mode].length;
-  await say(n===3 ? 'では、山札の上から一枚ずつ引いていきます。準備ができたら、山札に触れてください。' : 'では、山札の上から一枚を引きます。準備ができたら、山札に触れてください。', tk);
+  await say(R.kids
+    ? (n===3 ? 'では、やまふだの いちばん うえから 1まいずつ ひくよ。じゅんびが できたら、やまふだを タップしてね。' : 'では、やまふだの いちばん うえから 1まい ひくよ。じゅんびが できたら、やまふだを タップしてね。')
+    : (n===3 ? 'では、山札の上から一枚ずつ引いていきます。準備ができたら、山札に触れてください。' : 'では、山札の上から一枚を引きます。準備ができたら、山札に触れてください。'), tk, true);
   if(!R.auto) T.speed = 1; // 早送りは「山札をタップ」が出るところで終わり
   $('#btn-skip').hidden = true;
   for(let i=0;i<n;i++){
     if(!alive(tk)) return;
     if(!R.auto){
-      const hint=document.createElement('div'); hint.className='deck-hint'; hint.textContent='山札をタップ'; table.appendChild(hint); layoutSlots();
-      setAction(i===0?'カードを引く':`${i+1}枚目を引く`, true, () => R.waitTap && R.waitTap());
+      const hint=document.createElement('div'); hint.className='deck-hint'; hint.textContent=L('山札を\u200bタップ','やまふだを タップ'); table.appendChild(hint); layoutSlots();
+      setAction(R.kids ? (i===0?'カードを ひく':`${i+1}まいめを ひく`) : (i===0?'カードを引く':`${i+1}枚目を引く`), true, () => R.waitTap && R.waitTap());
       await new Promise(res => { R.waitTap = () => { R.waitTap=null; res(); }; });
       hint.remove();
     }
     if(!alive(tk)) return;
-    setAction('カードを読んでいます…', false);
-    await drawOne(i, tk);
+    setAction(L('カードを読んでいます…','カードを よんで いるよ…'), false);
+    await drawOne(i, tk, i===n-1);
   }
   if(!alive(tk)) return;
   await Promise.all([handTo(0, R.rest[0].x, -R.th*.5-R.hh*.2, 900), handTo(1, R.rest[1].x, -R.th*.5-R.hh*.2, 900)]);
   T.speed = 1;
-  await say(n===3 ? `カードが揃いました。あなたの物語を、読み解いていきましょう。` : 'あなたの今日を照らす一枚です。読み解いていきましょう。', tk);
   const reading = { id: Date.now().toString(36)+Math.floor(rand()*1e4), ts: Date.now(), mode: sel.mode, theme: sel.theme, cards: R.drawn.map(c => ({i:c.i, rev:c.rev})) };
+  if(R.kids){
+    reading.kids = true;
+    reading.lucky = { c: Math.floor(rand()*LUCKY_COLORS.length), i: Math.floor(rand()*LUCKY_ITEMS.length) };
+  }
+  await say(R.kids
+    ? (n===3 ? 'カードが そろったよ。どんな いみか、みてみよう!' : 'これが きょうの あなたの カードだよ。どんな いみか、みてみよう!')
+    : (n===3 ? `カードが揃いました。あなたの物語を、読み解いていきましょう。` : 'あなたの今日を照らす一枚です。読み解いていきましょう。'), tk, true);
   Snd.reveal();
   $('#btn-skip').hidden = true;
-  setAction('結果を見る', true, () => { renderResult(reading, false); show('result'); });
+  setAction(L('結果を見る','けっかを みる'), true, () => { renderResult(reading, false); show('result'); });
 }
 table.addEventListener('click', e => {
   if(R.waitStart){ Snd.play('type',{vol:.4}); R.waitStart(); return; }
@@ -867,7 +1056,7 @@ table.addEventListener('click', e => {
   const r=table.getBoundingClientRect(), x=e.clientX-r.left-R.tw/2, y=e.clientY-r.top-R.th/2;
   if(Math.abs(x-R.deckPos.x) < R.W*.9 && Math.abs(y-R.deckPos.y) < R.H*.8) R.waitTap();
 });
-async function drawOne(i, tk){
+async function drawOne(i, tk, last){
   const c = R.deck.shift(), s = R.slots[i], h = 1;
   await handTo(h, R.deckPos.x, R.deckPos.y-R.H*.15, 420); if(!alive(tk)) return;
   Snd.place(); // 占い師の手が山札の一番上のカードに触れた瞬間
@@ -879,13 +1068,32 @@ async function drawOne(i, tk){
   c.el.classList.add('flipped'); Snd.flip();
   await Promise.all([handTo(h, s.x - R.W*.2, s.y - R.H*.25, 520), wait(800)]);
   c.el.classList.add('glow'); R.drawn.push(c);
-  const lab = $$('.slot-label', table)[i]; lab.querySelector('.nm').innerHTML = `${CARDS[c.i].ja}<span class="ori${c.rev?' r':''}">${oriLabel(c.rev)}</span>`; lab.classList.add('shown');
+  const nm = R.kids ? KN(c.i) : CARDS[c.i].ja;
+  const lab = $$('.slot-label', table)[i]; lab.querySelector('.nm').innerHTML = `${nm}<span class="ori${c.rev?' r':''}">${oriLabel(c.rev, R.kids)}</span>`; lab.classList.add('shown');
   handTo(h, R.rest[1].x, R.rest[1].y, 600);
-  await say(`${POS[sel.mode][i].l}の位置には「${CARDS[c.i].ja}」の${oriLabel(c.rev)}。`, tk);
+  // キッズ: 最後の1枚の文だけ「つぎへ」を待つ(それ以外は次の山札タップが合図になる)
+  if(R.kids) await say(`${KPOS[sel.mode][i].l}の カードは「${nm}」。${c.rev ? 'さかさまに でたよ。' : 'まっすぐ でたよ。'}`, tk, !last);
+  else await say(`${POS[sel.mode][i].l}の位置には「${CARDS[c.i].ja}」の${oriLabel(c.rev)}。`, tk);
 }
 
 /* ---------- result ---------- */
+// キッズ用のまとめ文(文の配列で返す)
+function kidsSummary(rd){
+  const cs = rd.cards.map(x => ({...x, nm:KN(x.i)}));
+  if(rd.mode===1){
+    const x=cs[0];
+    return [`きょうの あなたの カードは「${x.nm}」だよ。`,
+      x.rev ? 'さかさまの カードは「ちょっと きを つけてね」の しるしだよ。きを つければ だいじょうぶ!' : 'まっすぐの カードは げんきの しるし。たのしい いちにちに なるよ!'];
+  }
+  const up = cs.filter(x=>!x.rev).length;
+  const tone = ['いまは ゆっくり すすむ ときだよ。ひとつ ずつ やっていこうね。','ちょっと たいへんな ことも あるけど だいじょうぶ。きっと よく なるよ。','いい ながれだよ。この ちょうしで がんばろう!','ぜんぶ まっすぐ! とっても いい ながれだよ!'][up];
+  const [p,n,f] = cs;
+  return [`まえは「${p.nm}」、いまは「${n.nm}」、これからは「${f.nm}」だよ。`,
+    f.rev ? 'これからの カードは さかさまだけど、きを つければ だいじょうぶ。いまの カードの おはなしを おもいだしてね。' : 'これからの カードは まっすぐ。いまの まま がんばれば、きっと うまく いくよ。',
+    tone];
+}
 function summaryHTML(rd){
+  if(rd.kids) return kidsSummary(rd).map(s => `<p>${s}</p>`).join('');
   const cs = rd.cards.map(x => ({...x, c:CARDS[x.i]}));
   const kw = (x,n=1) => (x.rev?x.c.rv:x.c.up).k.split('・').slice(0,n).join('・');
   if(rd.mode===1){
@@ -901,6 +1109,7 @@ function summaryHTML(rd){
     <p>${tone} 今のあなたへの鍵は「${kw(n,2)}」です。</p>`;
 }
 function renderResult(rd, fromHistory){
+  if(rd.kids) return renderKidsResult(rd, fromHistory);
   const pos = POS[rd.mode], tIdx = TK.indexOf(rd.theme), th = THEMES[rd.theme];
   const who = rd.mode===3 ? 'スタンダード(過去・現在・未来)' : '今日の運勢(1枚引き)';
   const cards = rd.cards.map((x,k) => {
@@ -944,31 +1153,84 @@ function renderResult(rd, fromHistory){
   }
   if(fromHistory) backTarget = 'history';
 }
+// キッズモードの結果画面(ひらがな・大きな文字・よみあげ・ラッキー)
+function renderKidsResult(rd, fromHistory){
+  const pos = KPOS[rd.mode], tIdx = Math.max(0, KTK.indexOf(rd.theme)), th = KTHEMES[rd.theme] || KTHEMES.today;
+  const cards = rd.cards.map((x,k) => {
+    const nm=KN(x.i), o=x.rev?KIDS[x.i].rv:KIDS[x.i].up, ori=oriLabel(x.rev, true);
+    const read = `${pos[k].l}の カード。「${nm}」。${ori}。${o.t[tIdx]} ${o.m}`;
+    return `<article class="reading">
+      <div class="pic${x.rev?' rev':''}"><img alt="${nm}(${ori})" src="${CARD_IMG[x.i]}"></div>
+      <div style="min-width:0">
+        <div class="pos">${pos[k].l}<small>${pos[k].d}</small></div>
+        <h3>${nm}</h3><div class="en">${ROMAN[x.i]} · ${CARDS[x.i].en.toUpperCase()}</div>
+        <span class="pill${x.rev?' r':''}">${ori}</span>
+        <div class="kw">${o.k}</div>
+      </div>
+      <p class="msg">${o.t[tIdx]}</p>
+      <p class="gen">${o.m}</p>
+      <div class="res-tools">${speakBtn(read)}</div>
+    </article>`;
+  }).join('');
+  const sum = kidsSummary(rd);
+  const lk = rd.lucky || {c:0,i:0}, col = LUCKY_COLORS[lk.c] || LUCKY_COLORS[0], item = LUCKY_ITEMS[lk.i] || LUCKY_ITEMS[0];
+  $('#s-result').innerHTML = `
+    <div class="res-head"><p class="eyebrow">Reading</p><h2>${th.l}</h2><div class="res-meta">${rd.mode===3 ? 'まえ・いま・これから(3まい)' : 'きょうの うんせい(1まい)'}<br>${fmtDate(rd.ts)}</div></div>
+    ${cards}
+    <section class="summary"><h3>${rd.mode===3?'まとめ':'きょうの ひとこと'}</h3>${sum.map(s=>`<p>${s}</p>`).join('')}<div class="res-tools" style="margin-top:6px">${speakBtn(sum.join(' '))}</div></section>
+    <section class="lucky"><h3>きょうの ラッキー</h3>
+      <div><small>ラッキーカラー</small><b><span class="dot" style="background:${col[1]}"></span>${col[0]}</b></div>
+      <div><small>ラッキーアイテム</small><b>${item}</b></div>
+    </section>
+    ${fromHistory ? '' : `<div class="save-box">
+      <button class="btn primary" id="res-save">この けっかを のこす</button>
+      <p class="note" id="res-save-note">のこさないと「まえの けっか」に はいらないよ</p>
+    </div>`}
+    <div class="stack">
+      ${fromHistory ? '<button class="btn" id="res-back">まえの けっかに もどる</button>' : '<button class="btn" id="res-again">もう いちど うらなう</button>'}
+      <button class="btn" id="res-top">はじめに もどる</button>
+    </div>
+    <p class="note">うらないは たのしみとして あそんでね。</p>`;
+  $('#res-top').onclick = () => show('title');
+  if(fromHistory){ $('#res-back').onclick = () => { renderHistory(); show('history'); }; backTarget = 'history'; }
+  else {
+    $('#res-again').onclick = () => show('mode');
+    $('#res-save').onclick = () => {
+      if(!loadHist().some(r => r.id===rd.id)) saveReading(rd);
+      const b=$('#res-save'); b.disabled=true; b.textContent='のこしたよ';
+      $('#res-save-note').textContent='「まえの けっか」で いつでも みられるよ';
+    };
+  }
+}
 
 /* ---------- history ---------- */
 const loadHist = () => { const h=store.get('history', []); return Array.isArray(h) ? h : []; };
 function saveReading(rd){ const h=loadHist(); h.unshift(rd); store.set('history', h.slice(0,100)); }
 function renderHistory(){
   const h = loadHist(), list = $('#hist-list');
-  if(!h.length){ list.innerHTML = `<div class="empty">まだ結果はありません。<br>トップの「占う」から最初の一枚を引いてみましょう。</div>`; return; }
+  if(!h.length){ list.innerHTML = kids ? `<div class="empty">まだ けっかは ないよ。<br>「うらなう」から カードを ひいてみよう。</div>` : `<div class="empty">まだ結果はありません。<br>トップの「占う」から最初の一枚を引いてみましょう。</div>`; return; }
+  // 一覧の文字はその結果を占ったモード(キッズ/通常)に合わせる
+  const label = rd => rd.kids ? (KTHEMES[rd.theme]||KTHEMES.today).l : (THEMES[rd.theme]||THEMES.today).l;
+  const mode = rd => rd.kids ? (rd.mode===3 ? 'キッズ · 3まい' : 'キッズ · 1まい') : (rd.mode===3 ? 'スタンダード' : '1枚引き');
+  const names = rd => rd.cards.map(x => rd.kids ? KN(x.i)+(x.rev?'(さかさま)':'') : CARDS[x.i].ja+(x.rev?'(逆)':'')).join('/');
   list.innerHTML = h.map(rd => `
     <div class="h-item" data-id="${esc(rd.id)}">
-      <button class="h-open" data-open="${esc(rd.id)}" aria-label="${fmtDate(rd.ts)}の結果を開く">
+      <button class="h-open" data-open="${esc(rd.id)}" aria-label="${fmtDate(rd.ts)}${kids?'の けっかを ひらく':'の結果を開く'}">
         <span class="thumbs">${rd.cards.map(x=>`<img alt="" src="${CARD_IMG[x.i]}" style="${x.rev?'transform:rotate(180deg)':''}">`).join('')}</span>
-        <span class="h-text"><b>${(THEMES[rd.theme]||THEMES.today).l}</b><span>${rd.mode===3?'スタンダード':'1枚引き'}</span><span>${fmtDate(rd.ts)} · ${rd.cards.map(x=>CARDS[x.i].ja+(x.rev?'(逆)':'')).join('/')}</span></span>
+        <span class="h-text"><b>${label(rd)}</b><span>${mode(rd)}</span><span>${fmtDate(rd.ts)} · ${names(rd)}</span></span>
       </button>
-      <button class="h-del" data-del="${esc(rd.id)}" aria-label="この結果を削除">×</button>
-    </div>`).join('') + `<button class="btn ghost" id="hist-clear">すべての結果を削除</button><div id="clear-confirm"></div>`;
+      <button class="h-del" data-del="${esc(rd.id)}" aria-label="${kids?'この けっかを けす':'この結果を削除'}">×</button>
+    </div>`).join('') + `<button class="btn ghost" id="hist-clear">${kids?'ぜんぶ けす':'すべての結果を削除'}</button><div id="clear-confirm"></div>`;
   $$('[data-open]', list).forEach(b => b.onclick = () => { const rd=loadHist().find(r=>r.id===b.dataset.open); if(rd){ renderResult(rd, true); show('result', 'history'); } });
   $$('[data-del]', list).forEach(b => b.onclick = () => {
     const item=b.closest('.h-item'); if(item.querySelector('.confirm')) return;
-    const cf=document.createElement('div'); cf.className='confirm'; cf.innerHTML='この結果を削除しますか?<button class="yes">削除する</button><button class="no">やめる</button>';
+    const cf=document.createElement('div'); cf.className='confirm'; cf.innerHTML = kids ? 'この けっかを けしますか?<button class="yes">けす</button><button class="no">やめる</button>' : 'この結果を削除しますか?<button class="yes">削除する</button><button class="no">やめる</button>';
     item.appendChild(cf);
     cf.querySelector('.yes').onclick = () => { store.set('history', loadHist().filter(r=>r.id!==b.dataset.del)); renderHistory(); };
     cf.querySelector('.no').onclick = () => cf.remove();
   });
   $('#hist-clear').onclick = () => {
-    const box=$('#clear-confirm'); box.innerHTML='<div class="confirm" style="justify-content:center">元に戻せません。すべて削除しますか?<button class="yes">すべて削除</button><button class="no">やめる</button></div>';
+    const box=$('#clear-confirm'); box.innerHTML = kids ? '<div class="confirm" style="justify-content:center">もとに もどせないよ。ぜんぶ けしますか?<button class="yes">ぜんぶ けす</button><button class="no">やめる</button></div>' : '<div class="confirm" style="justify-content:center">元に戻せません。すべて削除しますか?<button class="yes">すべて削除</button><button class="no">やめる</button></div>';
     box.querySelector('.yes').onclick = () => { store.set('history', []); renderHistory(); };
     box.querySelector('.no').onclick = () => box.innerHTML='';
   };
@@ -977,10 +1239,11 @@ function renderHistory(){
 /* ---------- guide ---------- */
 function renderGuide(){
   const g=$('#guide-grid'); if(g.childElementCount) return;
-  g.innerHTML = CARDS.map((c,i) => `<button class="g-item" data-card="${i}"><img alt="" src="${CARD_IMG[i]}" loading="lazy"><span class="num">${ROMAN[i]}</span><b>${c.ja}</b></button>`).join('');
+  g.innerHTML = CARDS.map((c,i) => `<button class="g-item" data-card="${i}"><img alt="" src="${CARD_IMG[i]}" loading="lazy"><span class="num">${ROMAN[i]}</span><b>${kids ? KN(i) : c.ja}</b></button>`).join('');
   $$('[data-card]', g).forEach(b => b.onclick = () => { renderDetail(+b.dataset.card, false); show('detail', 'guide'); });
 }
 function renderDetail(i, rev){
+  if(kids) return renderKidsDetail(i, rev);
   const c=CARDS[i], o=rev?c.rv:c.up;
   const s=$('#s-detail');
   s.innerHTML = `
@@ -1001,6 +1264,27 @@ function renderDetail(i, rev){
   $$('[data-rev]', s).forEach(b => b.onclick = () => { const r=b.dataset.rev==='1'; if(r!==rev){ const top=s.scrollTop; renderDetail(i, r); s.scrollTop=top; } });
   $$('[data-nav]', s).forEach(b => b.onclick = () => { renderDetail(+b.dataset.nav, false); s.scrollTop=0; });
 }
+function renderKidsDetail(i, rev){
+  const k=KIDS[i], o=rev?k.rv:k.up, ori=oriLabel(rev, true), s=$('#s-detail');
+  s.innerHTML = `
+    <div class="detail-top">
+      <p class="eyebrow">${ROMAN[i]} · ${CARDS[i].en}</p>
+      <h2>${k.ja}</h2>
+      <div class="big${rev?' rev':''}" id="big"><img alt="${k.ja}" src="${CARD_IMG[i]}"></div>
+    </div>
+    <div class="seg" role="group" aria-label="むき"><button aria-pressed="${!rev}" data-rev="0">まっすぐ</button><button aria-pressed="${rev}" data-rev="1">さかさま</button></div>
+    <section class="block"><h3>キーワード</h3><p>${o.k}</p></section>
+    <section class="block"><h3>${ori}の いみ</h3><p>${o.m}</p><div class="res-tools" style="margin-top:8px">${speakBtn(`${k.ja}。${ori}の いみ。${o.m}`)}</div></section>
+    <section class="block"><h3>テーマべつの いみ</h3><ul class="tlist">${KTK.map((t,j)=>`<li><b>${KTHEMES[t].l}</b><span>${o.t[j]}</span></li>`).join('')}</ul></section>
+    <section class="block"><h3>えの せつめい</h3><p>${k.sym}</p><div class="res-tools" style="margin-top:8px">${speakBtn(k.sym)}</div></section>
+    <div class="mode-pair">
+      <button class="btn ghost" ${i===0?'disabled':''} data-nav="${i-1}">‹ ${i>0?KN(i-1):''}</button>
+      <button class="btn ghost" ${i===21?'disabled':''} data-nav="${i+1}">${i<21?KN(i+1):''} ›</button>
+    </div>`;
+  $$('[data-rev]', s).forEach(b => b.onclick = () => { const r=b.dataset.rev==='1'; if(r!==rev){ const top=s.scrollTop; renderDetail(i, r); s.scrollTop=top; } });
+  $$('[data-nav]', s).forEach(b => b.onclick = () => { renderDetail(+b.dataset.nav, false); s.scrollTop=0; });
+}
+applyMode();
 </script>
 
 </html>
